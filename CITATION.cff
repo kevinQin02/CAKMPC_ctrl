@@ -5,6 +5,8 @@ authors:
   - name: "Anonymous Authors"
 type: software
 license: MIT
+repository-code: "https://github.com/kevinQin02/CAKMPC_ctrl"
+url: "https://github.com/kevinQin02/CAKMPC_ctrl"
 preferred-citation:
   type: article
   title: "Confidence-Triggered Koopman Predictive Control With Certified Feasibility for Humanoid Joints Under Operating-Condition Drift"
