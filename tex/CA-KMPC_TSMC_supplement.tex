@@ -1,0 +1,967 @@
+\documentclass[lettersize,journal]{IEEEtran}
+% CA-KMPC -- SUPPLEMENTARY MATERIAL (compile separately; pdflatex twice)
+% Nomenclature, Tables S1--S22, Algorithm S1, Figs. S1--S6, Sections S-I--S-IX.
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts}
+\usepackage{amssymb}
+% algpseudocode replaces the algorithmic package of the template;
+% the two cannot be loaded together.
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+% ---- packages ----
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{siunitx}
+\usepackage{color}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore Koop-man}
+
+% ---- theorem-like environments (IEEEtran style; separate counters) ----
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{condition}{Condition}
+\newtheorem{remark}{Remark}
+
+% ---- open-value marker ----
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+
+% ---- notation shortcuts ----
+\newcommand{\Mx}[1]{\ensuremath{M_{#1}}}     % command sources M1--M3
+\newcommand{\Rx}[1]{\ensuremath{R_{#1}}}     % regimes
+\newcommand{\Bx}[1]{\ensuremath{B_{#1}}}     % baselines
+\newcommand{\Ax}[1]{\ensuremath{A_{#1}}}     % ablations
+\newcommand{\cmark}{\checkmark}
+\newcommand{\tmark}{$\triangle$}
+\newcommand{\xmark}{$\times$}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\co}{co}
+
+
+% ---- S-numbering for the supplementary material ----
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+\renewcommand{\thesection}{S-\Roman{section}}
+\renewcommand{\thesectiondis}{S-\Roman{section}.}
+% float pages start at the top
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\begin{document}
+
+\title{Supplementary Material}
+
+\author{Anonymous Authors}
+
+\markboth{IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS --- SUPPLEMENTARY MATERIAL}%
+{Supplementary Material}
+
+\maketitle
+
+This document supplements the article ``Confidence-Triggered Koopman Predictive Control With Certified Feasibility for Humanoid Joints Under Operating-Condition Drift.'' Numbers without the prefix ``S'' refer to that article. Table~\ref{tab:s-features} positions the proposed scheme against its nearest neighbors.
+
+\section*{Nomenclature}
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{54pt}>{\raggedright\arraybackslash}p{176pt}@{}}
+$x$, $x_{\mathrm{out}}$ & screw-side and output position \\
+$i_q$, $u_{\mathrm{ff}}$, $u$ & q-axis current, shared feedforward, feedback command \\
+$F_{\mathrm{ext}}$, $F_N$, $T$ & axial load, contact force $|F_{\mathrm{ext}}|$, housing temperature \\
+$e = [e_1,e_2]^{\top}$ & normalized position and velocity tracking error \\
+$\vartheta$, $\Theta$ & scheduling vector $[\bar F_{\mathrm{ext}},\bar T,\bar F_N,s_v]^{\top}$ and its box \\
+$\bar\Delta_{\vartheta,j}$ & bound on the per-sample change of $\vartheta_j$ (Assumption~1) \\
+$z = [z^e;z^c]$ & lifted state: error block (8) and context block (9) \\
+$A(\vartheta)$, $B(\vartheta)$, $G$ & scheduling-affine transition matrices and their coefficients \\
+$w$, $\mathcal{W}$, $q_w$ & lifting residual, calibrated residual set, block quantile (Lemma~2) \\
+$n_b$, $N_b$ & calibration blocks; blocks covering an interval (Lemma~2-ii)) \\
+$P$, $K_b$, $Q_b$, $\lambda$ & common terminal weight, backup gain, decrease weight, contraction factor \\
+$\mathcal{X}_f$, $\Omega_b$, $\Omega_2$, $\Omega_{\mathrm{in}}$ & terminal set, envelope, policy domain, start-up set \\
+$\mathcal{E}_i$, $\mathcal{C}_i$, $\sigma_i$ & step deviation set, accumulated deviation, input margin \\
+$\mathcal{B}_\Delta$, $\bar b_\Delta$ & box bounding the change of consecutive predictions (Lemma~3) \\
+$\mathcal{D}$, $\bar d$ & context-coupling set and its $P$-norm bound \\
+$N_p$, $N_c$ & prediction and control horizons \\
+$\bar u_{\mathrm{fb}}$, $\bar\rho$ & feedback amplitude budget, slew limit \\
+\Mx{1}, \Mx{2}, \Mx{3} & optimizer, learned policy, fallback \\
+$\nu$, $q_\nu$, $\alpha$ & confidence score, its quantile, calibration level (Lemma~4) \\
+$N_d$ & dwell of the gate~(21) \\
+$T^{\mathrm{dl}}_{\mathrm{qp}}$, $m$, $m_{\max}$ & QP deadline, longest fallback run, watchdog limit \\
+$\kappa$, $a_2$, $c_0$, $J_b$ & constants of the bounds (24) and (25) \\
+\Rx{1}, \Rx{c}, \Rx{2}, \Rx{3} & nominal, sinusoidal-load, load-step, and thermal regimes \\
+\Bx{1}--\Bx{9} & baselines (Table~\ref{tab:s-baselines}) \\
+\end{tabular}}
+
+\setcounter{table}{0}
+\begin{table}[!t]
+\caption{Features of the Proposed Scheme and Its Nearest Neighbors}
+\label{tab:s-features}
+\centering
+\setlength{\tabcolsep}{3.0pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{100pt}ccccccc}
+\hline\hline
+Method & (a) & (b) & (c) & (d) & (e) & (f) & (g) \\ \hline
+Koopman MPC, fixed lift~[8], [21] & \xmark & \cmark & \xmark & \xmark & \xmark & \xmark & \tmark \\
+Koopman tube MPC~[12] & \xmark & \cmark & \tmark & \xmark & \xmark & \xmark & \xmark \\
+Bilinear Koopman MPC~[24], [25] & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+LPV-MPC, polytopic tubes~[13] & \cmark & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark \\
+Robust event-triggered MPC~[34] & \xmark & \cmark & \cmark & \xmark & \tmark & \xmark & \xmark \\
+Approximate MPC~[32] & \xmark & --- & \tmark & \xmark & \xmark & \cmark & \xmark \\
+Physics-based NMPC~[52] & \cmark & \xmark & \xmark & \xmark & \xmark & \tmark & \cmark \\
+\textbf{Proposed} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item (a) condition-dependent predictor; (b) one convex QP per cycle; (c) certificate valid while the condition changes; (d) certificate kept under online updates; (e) computation allocated by model confidence; (f) command guaranteed in every period; (g) hardware validation. \cmark: yes; \tmark: partially; \xmark: no. Bracketed numbers refer to the reference list of the article.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\section{Joint Parameters}\label{sup:param}
+
+Table~\ref{tab:s-plant} lists the parameters of model (1)--(2). Bidirectional friction sweeps separate the force--current gain, the breakaway friction, and a rig bias removed in preprocessing; D-optimal excitation sets the intervals.
+
+\textit{Measurement chain:} Table~\ref{tab:s-meas} lists the signals of the bench. The tracking error $e_1$ is the screw-side error of $x$ measured by the motor encoder; the laser sensor monitors $x_{\mathrm{out}}$, and the CTC-100 current sensor provides an auxiliary current measurement, neither of which is used by any controller. The scheduling vector and the force estimate $\hat F$ of the clearance compensation use the same low-pass-filtered load-cell signal.
+
+
+\textit{Direction bias:} The direction bias $F_{g,\mathrm{const}}$ has the widest interval of Table~\ref{tab:s-plant} (15.9\%). In simulation with the model of Table~\ref{tab:s-plant}, a $\pm$15.9\% ($\pm$17~N) change of $F_{g,\mathrm{const}}$ changes the RMSE within $\pm$20~ms of the reversals by \qty{4.13}{\um} when $s_v$ is part of the scheduling vector and by \qty{27.38}{\um} when it is removed. The identification data contain 3487 reversals, and the largest normalized residual reaches the calibrated envelope both within and outside $\pm$20~ms of them, so that the disagreement between $s_v$ and $\sign(\dot x)$ is part of the residual calibrated in $\mathcal{W}$.
+
+
+\setcounter{table}{1}
+\begin{table}[!t]
+\caption{Measured and Verified Parameters of the Joint}
+\label{tab:s-plant}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{threeparttable}
+\begin{tabular}{p{83pt}p{56pt}p{44pt}p{40pt}}
+\hline\hline
+\multicolumn{1}{c}{Quantity} & \multicolumn{1}{c}{Symbol (unit)} & \multicolumn{1}{c}{Value} & \multicolumn{1}{c}{\makecell{Rel. 95\% \\ CRB (\%)\tnote{1}}} \\ \hline
+Rated axial force & $F_{\mathrm{rated}}$ (kN) & 6.5 & design \\
+Translational mass & $M$ (kg) & 33.6 & 2.6 \\
+Joint viscous sum & $B_v+\sigma_2$ (N$\cdot$s/m) & 1779 & 8.5 \\
+Translational time constant & $\tau_{\mathrm{sys}}$ (ms) & 18.9 & derived \\
+Force--current gain & $K_f$ (N/A) & 109.5 & 1.3 \\
+Coulomb friction, zero load & $F_c(0)$ (N) & 120 & 1.6 \\
+Static friction, zero load & $F_s(0)$ (N) & 158.3 & 2.5 \\
+Stribeck minimum velocity & $v_s^{\min}$ (mm/s) & 0.23 & 1.6 \\
+Stribeck saturation knee & $F_N^{*}$ (N) & 512 & 8.6 \\
+Stribeck saturation shift & $\Delta v_s$ (mm/s) & 4.393 & 1.6 \\
+Load coupling (quadratic) & $(\alpha_{F1},\alpha_{F2})$ & (1.80, 0.111) & (2.8, 2.5) \\
+Direction bias (constant) & $F_{g,\mathrm{const}}$ (N) & 107 & 15.9 \\
+Force-path lost motion & $\delta(F)$ (\unit{\um}) & 255 & fit $R^2=0.9998$ \\
+Series contact stiffness & $\sigma_0$ (N/m) & $1.75\times10^{7}$ & 10 \\
+Contact damping & $\sigma_1$ (N$\cdot$s/m) & 150 & prior \\
+Thermal coupling & $\alpha_T$ (1/\unit{\degreeCelsius}) & 0.0145 & 2.8 \\
+Torque constant & $K_t$ (N$\cdot$m/A) & 0.0901 & calib. \\
+Reference contact force & $F_{N0}$ (N) & 1000 & design \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item[1] $1.96\sigma$ divided by the estimate; ``derived'', ``prior'', ``calib.'', and ``design'': not estimated from the identification data.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Lifted State, Normalization, and Calibration Strata}\label{sup:lift}
+
+Table~\ref{tab:s-lift} lists the lifted coordinates of (4). Each coordinate $\xi_i$ is normalized by $s_i = \kappa_i\max_{k\in\mathcal{T}_{\mathrm{tr}}}|\xi_i(x_k)|$, $\kappa_i\in[1.5,3]$, over the training set $\mathcal{T}_{\mathrm{tr}}$; $\bar F_N$ uses $F_{N0} = 1000$~N, and $s_a$, $s_{\mathrm{vel}}$ are the \Rx{c} reference peaks (448~mm/s$^2$, 135~mm/s). The load channel is stratified into low ($|F_{\mathrm{ext}}|\le F_{N0}$) and high. For the score of Lemma~4, the training set and both calibration halves are balanced over the four $(s_v,F_{N,\mathrm{reg}})$ strata and decimated in time, which reduces the serial dependence of the samples.
+
+\textit{Block calibration of $\mathcal{W}$ (Lemma~2):} The thirteen identification trajectories are cut into 0.37~s blocks, stratified by the activity within each block, and split 2:2:1 into disjoint scale, calibration, and held-out sets, which gives $n_b = 559$ calibration and 279 held-out blocks. The scale vector $\hat w$ is the coordinatewise supremum over the scale set, and $q_w = 1.0067$ is the largest calibration block score, so that the level is $1/(n_b+1) = 1.79\times10^{-3}$. Closed-loop residuals are serially correlated within a block; exchangeability is therefore assumed between blocks rather than between samples. Stratification and the disjoint split support this assumption but cannot guarantee it, and Assumption~2 is accordingly stated as a calibrated event. The half-widths $q_w\hat w_j$ (Table~\ref{tab:s-const}) are set by deterministic events, namely the load steps of the identification data and the start-up transients.
+
+\textit{Serial correlation:} The one-step residuals are strongly correlated in time; the error residual has a lag-one autocorrelation of 0.87 on \Rx{c}. Lemma~2 therefore assumes exchangeability between blocks of 0.37~s, about $20\tau_{\mathrm{sys}}$, rather than between samples, and the score set of Lemma~4 is decimated by 20 samples. The block scores have lag-one autocorrelations of 0.16 on the calibration data and of 0.16, 0.22, and 0.28 on the closed-loop logs of \Rx{1}/\Rx{c}, \Rx{2}, and \Rx{3}. The calibration value corresponds to $n_b(1-\rho_1)/(1+\rho_1) = 405$ effective blocks, i.e., a nominal level of 0.25\% instead of 0.18\%. Merging adjacent blocks into 0.74~s and 1.48~s and recalibrating $q_w$ (1.02 for 0.74~s) gives closed-loop violation rates of 0.26\% and 0.53\% against nominal levels of 0.36\% and 0.71\% (Table~\ref{tab:s-corr}). Under non-exchangeable data, the coverage loss of split conformal prediction is bounded by the average total-variation distance between the data and its versions with the test point swapped for a calibration point~[48]; blocks long compared with the correlation time keep this distance small. A two-sample test of the calibration and held-out block scores gives $p = 0.04$, so that exchangeability of the identification blocks holds only approximately.
+
+
+\textit{Fixed versus scheduled prediction (Fig.~\ref{fig:s-prederr}):} Against the 12-D fixed lift of the Koopman baselines, the scheduled realization reduces the open-loop error from 2.84 to \qty{2.11}{\um} at one step, from 34.1 to \qty{22.6}{\um} at $k = N_p$, and from 83.0 to \qty{62.8}{\um} in the worst case: a fixed transition law absorbs the drift into a residual that compounds along the horizon, whereas the scheduled law carries the drift in its transition matrices.
+
+
+\textit{Held-out set of the score:} The held-out set of the score is built with the same decimation and stratification as the calibration set. Its flag rate at $\alpha = 0.05$ is 4.20\% (95\% interval 3.10\%--5.54\%), compatible with Lemma~4 (Table~\ref{tab:s-score}, Fig.~\ref{fig:s-calib}).
+
+
+\textit{Admissible scheduling set:} Table~\ref{tab:s-theta} gives the bounds of $\Theta$ and the measured scheduling rates. In the $(\bar F_{\mathrm{ext}},\bar F_N)$ plane, the admissible pairs $\bar F_N = |\bar F_{\mathrm{ext}}|$ span a triangle. Using its convex hull instead of the box reduces the vertices from 16 to 12, leaves $\lambda$ at 0.9901, lowers the largest vertex spectral radius from 0.9802 to 0.9796 and $\sigma_{N_p-1}$ from 7.068 to 7.05~A, reduces the facets of $\mathcal{X}_f$ from 616 to 564, and lowers the replayed 99.9th-percentile solve time from 732.5 to \qty{686.9}{\us}. Component-wise rate bounds $\bar\Delta_{\vartheta,j}$ at the measured rates reduce $\bar b_\Delta$ by 34\%, $\kappa$ by 22\%, and the facets of $\mathcal{X}_f$ to 463. The deployed controller uses the box and equal bounds, for which the experiments were run.
+
+
+\setcounter{table}{2}
+\begin{table}[!t]
+\centering
+\caption{Composition of the Physics-Guided Lifted State}
+\label{tab:s-lift}
+\setlength{\tabcolsep}{3.5pt}
+\begin{threeparttable}
+\begin{tabular}{p{0.1\linewidth}p{0.35\linewidth}p{0.45\linewidth}}
+\hline\hline
+\multicolumn{1}{c}{\#} & \multicolumn{1}{c}{Coordinate} & \multicolumn{1}{c}{Role} \\ \hline
+1--2 & $e_1$, $e_2$ & physical tracking output \\
+3--4 & $\tanh(e_1)$, $\tanh(e_2)$ & unit-scale saturation \\
+5--6 & $\tanh(e_1/2)$, $\tanh(e_2/2)$ & mid-regime nonlinearity \\
+7    & $\tanh(e_1e_2)$ & position--velocity coupling \\
+8    & $\tanh((e_1+e_2)/2)$ & combined nonlinear error \\
+9    & $\bar F_N$ & contact-force proxy \\
+10   & $s_v$ & direction indicator \\
+11   & $\bar a = a_{\mathrm{ref}}/s_a$ & commanded acceleration \\
+12   & $\bar v = v/s_{\mathrm{vel}}$ & carriage velocity \\
+13   & $\bar F_N\, e_1$ & load-correlated error\tnote{\dag} \\
+14   & $s_v\tanh(e_2)$ & direction-dependent error\tnote{\dag} \\
+15   & $\tanh(e_1\bar F_N)$ & saturated load--error\tnote{\dag} \\
+16   & $\bar F_N\, s_v$ & load $\times$ direction\tnote{\dag} \\
+17   & $\tanh(\bar F_N)$ & saturated load \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item[\dag] Removed in the ablation without physics-guided products (Section~VI-G).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\textit{Bound on $\psi$:} The left inequality $\|e\|\le\|\psi(e)\|$ holds because $e$ is a sub-vector of $\psi(e)$. By $|\tanh(s)|\le|s|$, coordinates 1--4 contribute at most $2\|e\|^2$ to $\|\psi(e)\|^2$, coordinates 5--6 at most $\|e\|^2/4$, coordinate 7 at most $(e_1e_2)^2\le\|e\|^4/4\le\bar e_{\mathrm{op}}^2\|e\|^2/4$, and coordinate 8 at most $(e_1+e_2)^2/4\le\|e\|^2/2$, which gives $L_\psi^2 = 2.75+\bar e_{\mathrm{op}}^2/4$.
+
+\section{Baselines and Test Protocol}\label{sup:protocol}
+
+Table~\ref{tab:s-baselines} gives the baseline settings. All constrained methods use the $\pm$60~A peak limit, the same slew limit and termination tolerance, and $N_p = 12$, $N_c = 6$ except \Bx{3}; the 16.5~A continuous rating is enforced by the $I^2t$ protection of the drive and is not a constraint of (13). Hyperparameters of the baselines and of CA-KMPC ($\alpha$, $N_d$, the thresholds 0.9 and 1.1, $Q_e$, and $R$) were selected by nested validation on conditions excluded from the tests. Table~\ref{tab:s-param} collects the design parameters of CA-KMPC.
+
+
+\textit{Electrical and signal topology:} Fig.~\ref{fig:s-topology} details the electrical and signal topology of the dual-servo bench shown in Fig.~4 of the article. The joint under test (tested EM-LA) is driven by an external motor driver, and the opposing servo motor, driven by an Inovance drive, forms the 2~kW loading axis. The load cell in the load path, the laser displacement sensor on the carriage, and the PT100 thermometers on the actuator housing are sampled through the analog and digital inputs of an EtherCAT input/output expansion module; the CTC-100 current sensor provides an auxiliary current measurement that no controller uses. A soft PLC on an isolated core of the control computer acts as the EtherCAT master of both drives and the module, and the control algorithm on the PC exchanges measurements and current commands with the master through shared memory. Every measurement and every command of a control cycle therefore passes through one 1~kHz EtherCAT cycle, and the bench latencies of Table~II in the article, measured from sampling to completion of the EtherCAT transfer, cover this entire path.
+
+\setcounter{table}{3}
+\begin{table}[!t]
+\caption{Baseline Configurations}
+\label{tab:s-baselines}
+\centering
+\setlength{\tabcolsep}{2.5pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{48pt}>{\raggedright\arraybackslash}p{72pt}>{\raggedright\arraybackslash}p{96pt}>{\raggedright\arraybackslash}p{16pt}}
+\hline\hline
+Method & Model / law & Key settings & Data \\ \hline
+\Bx{1} adaptive PID & PID $+$ $\sigma$-modification & $K_{p0} = 2000(1+k_a)$, $K_i = 100$, $K_d = 50$, $\gamma = 4000$ & S \\
+\Bx{2} tube MPC & Koopman lift $+$ tube & $Q = \mathrm{diag}(4\mathrm{e}6,4\mathrm{e}3)$, $R = 0.05$, 36~A reserved & S \\
+\Bx{3} online KMPC & 12-D lift $+$ projected RLS & $N_p = 15$, $N_c = 8$, $R = 2.0$, $\lambda = 0.98$ & S \\
+\Bx{4} bilinear KMPC & bilinear EDMD, 11-D; successive linearization & $R = 2.0$ & P \\
+\Bx{5} deep KMPC & 25 Gaussian RBF features & $R = 2.0$ & S \\
+\Bx{6} Koopman-LQR & pretrained 12-D $(A_K,B_K)$; Riccati & $Q = \mathrm{diag}(2000,500,\ldots)$, $R = 2.0$ & P \\
+\Bx{7} ADRC & linear ESO $+$ PD & $\omega_o = 240$, $\omega_c = 20$~rad/s, nominal $b_0$ & P \\
+\Bx{8} NMPC & Table~\ref{tab:s-plant} model; SQP-RTI & same $Q_e$, $R$ & P \\
+\Bx{9} offset-free & 2nd order $+$ input disturbance; QP & observer bandwidth 120~rad/s & P \\
+CA-KMPC & 17-D lift; certified QP $+$ triggering & $\alpha = 0.05$, $N_d = 20$, $T^{\mathrm{dl}}_{\mathrm{qp}} = \qty{650}{\us}$, $m_{\max} = 50$ & P \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item S: separate session on the same bench (cross-session check below); P: paired session.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\textit{Soft emergency stop:} A trial diverges when $|e_1|>0.3\,x_{\mathrm{range}}$ or $|e_2|>0.5\,v_{\mathrm{range}}$ (0.05 relative margin), $x_{\mathrm{range}}$, $v_{\mathrm{range}}$ being the peak-to-peak excursions of the reference; these thresholds define $\mathcal{E}_{\mathrm{op}}$. The soft emergency stop disables the drive of the joint under test, and the loading axis unloads at its maximum rate.
+
+
+\textit{Added noise (mismatch tests):} variances $5\times10^{-14}$~m$^2$, $3\times10^{-7}$~m$^2$/s$^2$, 25~N$^2$, 0.01~A$^2$, and 0.01~\unit{\degreeCelsius}$^2$ (position, velocity, force, current, temperature).
+
+\textit{Tuning of \Bx{7}:} Validation grades $\{2,10,18\}\%$ with five realizations each, disjoint from the tests; a grid $(\omega_o,\omega_c)\in\{60,120,240,400\}\times\{20,40,80\}$~rad/s, then $b_0\times\{0.7,1.4\}$ for the two best pairs; objective: median RMSE, configurations with a divergence inadmissible. $(240,20)$ reached \qty{24.3}{\um}, against \qty{24.5}{\um} for $(120,40)$.
+
+\textit{Cross-session check:} \Bx{1}, \Bx{2}, \Bx{3}, and \Bx{5} were measured in a separate session on the same bench. In the paired session, the means of CA-KMPC, \Bx{4}, and \Bx{6} at 0\%, 8\%, and 20\% mismatch reproduced the values of the separate session within 21\%, 16\%, and 5\%, below the acceptance threshold of 30\%.
+
+\textit{Supervisor and start-up:} buffer of 2000 samples; hysteresis $\pm 0.1$ about $\nu = 1$; dwell $N_d = 20$. Phase~1 holds \Mx{1} for 500~ms (about $26\tau_{\mathrm{sys}}$) and requires 200 consecutive samples in $\Omega_{\mathrm{in}}$; Phase~2 fills a window of $\max(1.5\tau_{\mathrm{sys}},30\ \text{ms}) = 30$~ms; Phase~3 checks that the score stayed below the threshold over it.
+
+\textit{Thermal protocol:} 2.5~kN preload applied at \qty{25}{\degreeCelsius}; heating to \qty{60}{\degreeCelsius} in 120~s; feedforward and \Bx{8} model temperatures frozen at \qty{25}{\degreeCelsius}; trials start after at least 65~min of natural cooling.
+
+\textit{Thermal ramp with a working temperature channel (Table~\ref{tab:s-thermal2}):} As \Rx{3}, but with the feedforward temperature and the model temperature of \Bx{8} equal to the measured housing temperature. Three configurations run in three alternating rounds with randomized order within a round; trials start at a housing temperature of at most \qty{25.5}{\degreeCelsius} (measured maximum \qty{25.2}{\degreeCelsius}) after forced-air cooling.
+
+
+\textit{Reference:} The reference is derived from joint-level gait data of a humanoid platform driven by linear joints. The dominant frequency components and amplitudes of the knee and ankle actuator strokes are rescaled to the stroke and velocity range of the joint under test, which gives the 0.2--0.8~Hz content and the 55~mm excursion. The gait data are in the repository (folder data/humanoid\_gait).
+
+
+\textit{Organization of the trials:} \Rx{1} and \Rx{c} trials last 25~s, and \Rx{2} and \Rx{3} trials 120~s. \Rx{2} trials run at most three in a row, followed by a 10~min cool-down without load. Within a session, the methods alternate within each regime or level. The housing temperature enters the scheduling vector and is logged in every cycle, including the start of each trial.
+
+
+\textit{Plant-side perturbations (Table~\ref{tab:s-plantside}):} On \Rx{c}, the loading axis adds a force corresponding to 10\% and 20\% more inertia, 20\% and 40\% more viscous damping, and 20\% and 40\% more direction-dependent friction. The added force is removed from the force signal supplied to the feedforward and to all controllers, so that it acts as an unmodeled change of the plant; it tracked its target within 6.5\%--16.5\%. The realization order is randomized, and the Holm correction runs over the five comparisons of each level.
+
+
+\textit{Rate-bound stress test (Table~\ref{tab:s-stress}):} (A) Spikes of $+1$ and $+2$~kN, 30~ms wide and every 2~s, are superimposed on a 1~kN preload at the maximum slew of the loading axis, whose force loop is slew-limited to 1.15~kN/ms on command, while the joint tracks the \Rx{c} reference; a run without spikes serves as anchor. (B) Jumps of $2\bar\Delta_{\vartheta,1}$ and $4\bar\Delta_{\vartheta,1}$ in $\bar F_{\mathrm{ext}}$ and $\bar F_N$, held for 20~ms, are injected into the force signal that forms $\vartheta$, but not into the feedforward or the clearance compensation. Five trials of 25~s per level, with the complete admission test (20) and the fallback watchdog active.
+
+
+\textit{Fallback watchdog:} The soft emergency stop is also entered when the fallback has been applied in more than $m_{\max} = 50$ consecutive cycles, about $2.6\tau_{\mathrm{sys}}$. The watchdog was tested by injected solver stalls, in which the QP result is discarded and the policy disabled for $L\in\{10,30,49,51,100\}$ cycles, ten times per level on \Rx{c} (Table~\ref{tab:s-fallback}): it did not act for $L\le 49$ and acted at $m = 51$ in all 20 stalls with $L\ge 51$; every stop was completed without a limit violation.
+
+
+\textit{Fault injection:} Five fault classes are emulated by software in the signal chain of the bench, 20 times each and with the complete admission test: encoder overspeed, excessive encoder following error, motor stall, a one-sample step disturbance of the force signal of 0.1 times the rated force, and an unexpected drive-protection event.
+
+
+\textit{Session records:} Between the sessions of Table~III, Table~I, and Tables~\ref{tab:s-plantside} and~\ref{tab:s-ablation}, the bench was not disassembled, relubricated, or fitted with other sensors. The laboratory temperature ranged from 15 to \qty{25}{\degreeCelsius} across the sessions, and the housing temperature at trial start was 24.5--\qty{25.5}{\degreeCelsius}. Each session began with an anchor run whose RMSE and optimizer share were compared with ranges fixed beforehand; Table~\ref{tab:s-anchor} lists the anchors measured in more than one session.
+
+
+\section{Offline Design and Certificate Constants}\label{sup:const}
+
+Algorithm~\ref{alg:s-offline} summarizes the offline design, and Table~\ref{tab:s-const} lists the constants of the deployed model.
+
+\begin{algorithm}[!t]
+\caption{Offline Design of the Certified Predictive Layer}
+\label{alg:s-offline}
+\begin{algorithmic}[1]
+\State Identify $G$ by (7)--(8); apply the spectral scaling.
+\State Calibrate $\mathcal{W}$ by Lemma~2 on 0.37~s blocks; compute $\mathcal{D}$ and $\bar d$.
+\State Solve (11) for $P$, $K_b$, $Q_b$; compute $\lambda$ by (12a).
+\State Compute $\mathcal{B}_\Delta$ (Lemma~3) and $\mathcal{E}_i$, $\mathcal{C}_i$, $\sigma_i$ by (12b); verify that the bounds in (13d)--(13e) and (14b)--(14c) are positive.
+\State Compute $\mathcal{X}_f$ satisfying (14) by backward recursion on the 16 vertex models.
+\State Compute $\Omega_{\mathrm{in}}\subset\Omega_2\subset\Omega_b$, verify Condition~1, and compute $J_b$.
+\State Store the slacks of (14), $\mathcal{W}$, $\bar d$, and $\mathcal{B}_\Delta$ for test (A4).
+\end{algorithmic}
+\end{algorithm}
+
+\setcounter{table}{4}
+\begin{table}[!t]
+\caption{Constants of the Certificate (Deployed Model)}
+\label{tab:s-const}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{88pt}>{\raggedright\arraybackslash}p{58pt}>{\raggedright\arraybackslash}p{86pt}}
+\hline\hline
+Quantity & Symbol & Value \\ \hline
+\multicolumn{3}{l}{\textit{Residual set (Lemma 2)}} \\
+Calibration / held-out blocks (0.37~s) & $n_b$ / --- & 559 / 279 \\
+Quantile / level & $q_w$ / $1/(n_b+1)$ & 1.0067 / $1.79\times10^{-3}$ \\
+Held-out coverage & --- & 279 of 279 blocks \\
+Half-widths, error coordinates 1--8 & $q_w\hat w_{1:8}$ & 0.0294, 0.0091, 0.0303, 0.0017, 0.0148, 0.0032, 0.0062, 0.0147 \\
+Half-widths, context coordinates 9--17 & $q_w\hat w_{9:17}$ & 0.863, 0.558, 0.039, 0.040, 0.025, 0.120, 0.026, 0.867, 0.699 \\
+Largest error-block residual & $\max\|w^e\|$ & 0.0485 \\ \hline
+\multicolumn{3}{l}{\textit{Model and terminal ingredients}} \\
+Contraction factor / largest vertex spectral radius & $\lambda$ / $\max_v\rho(A_{\mathrm{cl},v})$ & 0.9901 / 0.9802 \\
+Feedback-gain norm & $\|K_b\|$ & 36.25 \\
+Scheduling rate / coupling bound & $\bar\Delta_{\vartheta,j}$ (all $j$) / $\bar d$ & 1.400 / 0.0468 \\
+Coupling norms & $\|A_{ce}\|_F$ / $\|B_c\|$ / $\|A_{ec}\|_F$ & 3.98 / 0.0244 / 0.44 \\
+Margins (A) & $\sigma_1$, $\sigma_6$, $\sigma_8$, $\sigma_{11}$ & 1.462, 5.395, 6.086, 7.068 \\
+Margins (A) & $\sigma_{12}$, $\sigma_{14}$, $\sigma_{15}$ & 7.368, 7.908, 8.147 \\
+Facets of $\mathcal{X}_f$ / $\Omega_b$ & --- & 616 / 340 \\
+Backward-recursion steps & $j^{*}$ & 307 \\
+QP inequality rows without / with $\mathcal{X}_f$ & --- & 30 / 646 \\ \hline
+\multicolumn{3}{l}{\textit{Input budgets}} \\
+Current limit / feedforward bound / feedback budget (A) & $\bar u$ / $\bar u_{\mathrm{ff}}$ / $\bar u_{\mathrm{fb}}$ & 60 / 39.21 / 18 \\
+Slew limit (A per sample) & $\bar\rho$ & 18.56 \\ \hline
+\multicolumn{3}{l}{\textit{Confidence score (Lemma 4)}} \\
+Level / calibration size / quantile & $\alpha$ / $n$ / $q_\nu$ & 0.05 / 48\,866 / 1.4222 \\
+Exceedance, calibration / held-out & --- & 4.997\% / 4.20\% (3.10\%--5.54\%) \\ \hline
+\multicolumn{3}{l}{\textit{Constants of the bounds (Theorems 1 and 2)}} \\
+Terminal term of $\gamma_f$ & $\lambda_{\max}(R)(\bar\rho-\sigma_{N_p}-\sigma_{N_p-1})^2$ & 33.9 \\
+Constants & $\kappa$ / $a_2$ / $c_0$ / $J_b$ & $3.1\times10^4$ / 1 / $5.1\times10^4$ / $3.4\times10^4$ \\
+Bound (24) in position & $|e_1|$ & \qty{889}{\um} \\
+Bound (25) in position, $m = 2, 4, 11, 50$ & $|e_1|$ & 1.41, 1.78, 2.71, 5.54~mm \\ \hline
+\multicolumn{3}{l}{\textit{Set inclusion (Remark 3)}} \\
+On $\mathcal{X}_f$ & $|e_1|/\bar e_1$, $|e_2|/\bar e_2$ & 0.06, 0.03 \\
+On $\Omega_b$ & $|e_1|/\bar e_1$, $|e_2|/\bar e_2$ & 0.14, 0.12 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Half-widths and residual norms in the normalized lifted coordinates of Section~S-II.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\textit{Certificate checks:} (i) Coverage: all 279 held-out blocks lie in $\mathcal{W}$. (ii) Positivity of the tightened bounds: $\bar u_{\mathrm{fb}}-\sigma_{N_p-1} = 10.93$~A and $\bar\rho-\sigma_{N_p}-\sigma_{N_p-1} = 4.12$~A, so that (13d), (13e), (14b), and (14c) leave nonempty admissible ranges. (iii) Coupling: $A_{ce}$ and $B_c$ enter the certificate through $\bar\delta_c$ in (22c) alone. (iv) Current budget: $\bar u_{\mathrm{ff}}+\bar u_{\mathrm{fb}} = 57.21$~A $\le\bar u = 60$~A, so that the transmitted current never saturates.
+
+\textit{Margins:} Each $\mathcal{E}_i$ is a symmetric polytope obtained from the images of $\mathcal{E}_{i-1}$ under the 16 vertex closed-loop matrices and from the box $\mathcal{B}_\Delta$; each increment $\sigma_{i+1}-\sigma_i = h_{\mathcal{E}_i}(K_b^{\top})$ is the value of one linear program over the vertices of $\mathcal{E}_i$. Because $\mathcal{W}^e$ is a box, $\sigma_1 = h_{\mathcal{W}^e}(K_b^{\top}) = \sum_{j=1}^{8}|K_{b,j}|\,q_w\hat w_j$, the same quantity that tightens the admission test (20)(iii).
+
+\textit{Coupling bound:} $\bar d$ is attained at a pair of vertices of $\Theta$ and $\mathcal{Z}^c$ ($16\times 2^9$ evaluations), because $\|A_{ec}(\vartheta)c\|_P$ is convex in each argument.
+
+\textit{Context-prediction change $\bar\delta_c$:} $\eta_i := \tilde z^c_{i|k+1}-z^c_{i+1|k}$ obeys $\eta_0 = w^c_k$ and $\eta_{i+1} = A_{cc}(\hat\vartheta')\eta_i+(A_{ce}(\hat\vartheta')+B_c(\hat\vartheta')K_b)\epsilon_i+\Delta^c_i$. The vector $\bar\delta_c$ is the elementwise smaller of the extent of $\mathcal{Z}^c$ and the bound obtained by propagating this recursion over $N_p$ steps with $\epsilon_i\in\mathcal{E}_i$; the context feedback $A_{ce}$, $B_c$ (Table~\ref{tab:s-const}) enters the certificate through this bound alone.
+
+\textit{Lipschitz constant $L_J$:} With predictions and inputs stacked in $y$, (13a) is $y^{\top}Hy$ and $|q(y+\delta)-q(y)|\le\|H\|(2\bar y+\|\delta\|)\|\delta\|$ for $\|y\|\le\bar y$; $\|\delta\|$ is bounded through $\epsilon_i\in\mathcal{E}_i$ and $|K_b\epsilon_i|\le\sigma_{i+1}-\sigma_i$.
+
+\textit{Constants $a_2$ and $c_0$:} With $J_{\max}$ the largest value of (13a) over the feasible set and $e_s>0$, $J^{\star}_k\le J_{\max}\le(J_{\max}/(\lambda_{\min}(Q_e)e_s^2))\|e_k\|^2_{Q_e}$ if $\|e_k\|\ge e_s$, and $J^{\star}_k\le c_0(e_s)$ otherwise; hence $a_2 := \max\{1,J_{\max}/(\lambda_{\min}(Q_e)e_s^2)\}$, $c_0 := c_0(e_s)$, with $e_s$ minimizing (24). Using $\|z^e_{i|k}\|_P\le\lambda^i\|x\|_P+\bar d(1-\lambda^i)/(1-\lambda)$ and $Q_b\preceq P$, $c_0$ is of order $N_p\bar d^{\,2}/(1-\lambda)^2$ and vanishes as $\bar d\to 0$. $J_b$ is the maximum of (13a) under the backup sequence over $\Omega_b$, the previews, and $\mathcal{Z}^c$, attained at vertices.
+
+\textit{Constants of the bounds:} With the terminal slew bound of (14c), the terminal term of $\gamma_f$ is 33.9. Table~\ref{tab:s-const} gives $\kappa = 3.1\times10^4$, $a_2 = 1$, $c_0 = 5.1\times10^4$, and $J_b = 3.4\times10^4$. In position units, (24) corresponds to $|e_1|\le\qty{889}{\um}$. With $a_2 = 1$, $\bar J_m = c_0+\kappa+2m\kappa$, so that (25) gives 1.41, 1.78, and 2.71~mm for the longest observed runs $m = 2$, 4, and 11 and 5.54~mm for $m = m_{\max} = 50$ ($\bar J_{50} = 3.18\times10^6$); the stop threshold of 16.5~mm would be reached only at $m = 454$.
+
+
+\textit{Previewed context:} The coordinates $s_v$ and $\bar a$ of the predicted context are taken from the reference preview at every prediction step rather than propagated by $A_{cc}$, so that $\bar\delta_c$ vanishes in these coordinates.
+
+
+\textit{Estimated load:} Test (20)(ii) evaluates $d_k = A_{ec}(\vartheta_k)z^c_k$ at the measured $\vartheta_k$. Evaluating the coupling at the 16 vertices, $A_{ec,v}z^c_k$, covers a load known only within $\Theta$ at 1152 additional multiply--accumulate operations; the deployed test uses the measured value.
+
+
+\textit{Prediction horizon:} $N_p = 12$ (12~ms) is shorter than the time constant of the joint (18.9~ms). For $N_p\in\{8,12,16,20\}$, the tightening, $\mathcal{X}_f$, and the QP were recomputed (Table~\ref{tab:s-horizon}, Fig.~\ref{fig:s-horizon}): $N_p = 20$ leaves a negative amplitude margin; $N_p = 16$ reduces the margin to 3.4~A and raises the 99.9th-percentile solve time to \qty{849.6}{\us}; $N_p = 8$ solves fastest but tracks worse in simulation (\qty{4.1}{\um}); among the feasible horizons, $N_p = 12$ gives the lowest simulated error (\qty{3.6}{\um}).
+
+
+\textit{Vertex-dependent terminal ingredients:} Vertex matrices $P_v$ that satisfy the conditions of~[49] for all ordered pairs of vertices, valid under arbitrary switching, give with the same $K_b$ a contraction factor of 0.9828 instead of 0.9901 and a $\kappa$ lower by 11.8\%. The terminal weight in (13a) then becomes $P(\hat\vartheta_{N_p|k})$, fixed during each solve, so that (13) remains a QP, whereas the terminal set and the stored slacks become vertex-dependent. For $p$ affine scheduling channels, the common-$P$ condition comprises $2^p$ LMIs and the pairwise conditions $4^p$. With synthetic channels of the size of the identified ones (five realizations per $p$), the common-$P$ SDP took 6.7, 68.8, and 249.3~s for $p = 4$, 6, and 8; a common $P$ existed for every realization at $p = 6$ but not for the worst realization at $p = 8$, and for the deployed model it ceases to exist when $\Theta$ is enlarged by a factor of 1.72 (Table~\ref{tab:s-vdep}). The pairwise conditions were not evaluated at $p = 8$, where they comprise $4^8 = 65\,536$ LMIs.
+
+
+\section{Closed-Loop Audit of the Residual Set}\label{sup:audit}
+
+The closed-loop one-step residuals are recomputed from the bench logs by evaluating the lifting on the logged signals with the deployed model (in \Rx{3}, with the model valid at each instant). Table~\ref{tab:s-audit} reports, per regime and separately for the error coordinates 1--8 and the context coordinates 9--17, the cycles and the 0.37~s blocks with residuals outside $\mathcal{W}$, with Clopper--Pearson intervals. At the 20\% grade of the controller-side sweep, which lies outside the certified regime, 1 of 1360 blocks left $\mathcal{W}$. The 279 held-out blocks of Lemma~2 cannot by themselves distinguish a violation rate of $1.79\times10^{-3}$ from one of order $10^{-2}$; the closed-loop audit, with 5313 blocks, provides this resolution.
+
+
+\section{Computation and Timing}\label{sup:timing}
+
+\textit{Solver and scheduling:} The deployed solver is a dual projected Gauss--Seidel method on the condensed QP with an iteration cap of 5000 and a termination tolerance of 1~mA; condensation runs outside the timed segment, and each solver uses its own constraint handling, warm start, locked frequency, and the compiler flags of Table~\ref{tab:s-param}. The background RLS update and the tests (A1)--(A4) run on a third isolated core under SCHED\_FIFO, and an accepted model is handed over through a double buffer at a cycle boundary; one RLS step takes 6.7--\qty{9.1}{\us} and the tests of one update 3--6~ms. Capped PGS iterates had constraint residuals of up to 0.6~A in 0.42\%--0.56\% of the optimizer cycles; the limit check kept them within the limits, and tightening (13d)--(13e) by this residual still leaves margins of 10.33 and 3.52~A. The non-computational overhead, \qty{204}{\us} on average, is dominated by the input transfer through the soft PLC on an isolated core (\qty{112}{\us}; Table~\ref{tab:s-fallback}, Fig.~\ref{fig:s-overhead}).
+
+
+\textit{Replay and bench:} The replayed instances of Table~II are the optimizer cycles of triggered runs, solved in their recorded order, so that each warm start spans the intervening policy cycles; the replay times only the data update and the solve, on an idle isolated core at locked frequency. The forced-optimizer bench runs solve every cycle, most of them easy, with a warm start from the preceding cycle. The replay tail is therefore heavier than that of the forced-optimizer bench runs (732.5 against \qty{673.8}{\us} at the 99.9th percentile, the latter including overhead), whereas the QP inside the full control cycle takes longer on average than in the replay (412 against \qty{302}{\us} on \Rx{1} instances). The first optimizer cycle after a policy run starts from a weaker warm start (\qty{531}{\us} on average), which makes the triggered maximum exceed the forced one. Terminal constraints are active in 22\%, 45\%, and 61\% of the \Rx{1}, \Rx{c}, and \Rx{2} instances, where a constraint counts as active when its multiplier in the reference solution exceeds $10^{-9}$; \Rx{1} instances replay with a 99.9th percentile of \qty{687.6}{\us}. Solutions deviating by more than 1~mA from a long-double reference solution are excluded: 69 of $2\times10^5$ PGS instances (0.035\%), with a 99.9th-percentile solve time of \qty{265}{\us}; including them leaves the 99.9th percentile at \qty{732.5}{\us}.
+
+
+\textit{Fallback runs:} QP results later than $T^{\mathrm{dl}}_{\mathrm{qp}}$ were discarded in 0.10\%, 19.2\%, and 17.1\% of the optimizer cycles on \Rx{1}, \Rx{c}, and \Rx{2}, so that 0.0056\%, 1.31\%, and 4.41\% of all cycles used the fallback; the longest runs were $m = 2$, 4, and 11, and a feasible, timely QP returned within 1, 3, and 7 cycles (Table~\ref{tab:s-fallback}).
+
+
+\textit{Reduced terminal constraints:} Loading into the QP only the facets of $\mathcal{X}_f$ whose slack at the terminal state of the held sequence is below a threshold, checking all 616 facets at the solution, and re-solving with any violated facet added keeps (13f) exact. On the logged instances, this lowers the mean solve time from 331.0 to \qty{286}{\us} and the 99.9th percentile from 732.5 to \qty{608}{\us}, at a re-solve rate of 12.2\% (Table~\ref{tab:s-horizon}).
+
+
+\textit{Microcontroller:} On an STM32H743 (Cortex-M7, 480~MHz, 1~MB on-chip RAM, 2~MB flash; arm-none-eabi-gcc, -O3, single precision), the certified layer occupies 166~kB (Table~\ref{tab:s-mcu}). Lifting and score, the ensemble, the complete admission test, and the fallback take 31.4, 86.3, 338.6, and \qty{1.4}{\us} on average, and the policy path takes \qty{568}{\us} at the 99.9th percentile, which leaves about \qty{430}{\us} of the period. The certified QP takes 6.86~ms on average and 15.0~ms at the 99.9th percentile on $10^4$ replayed \Rx{c}/\Rx{2} instances, about 16 periods; single and double precision differ by at most 0.94~mA. On such hardware, a late QP result is discarded, the controller applies admitted policy commands or the fallback, and the watchdog bounds the fallback runs, so that Theorem~2 still applies. For the optimizer to contribute, it must run on a central computer or be solved over several periods from a predicted state; the latter requires a tightening that accounts for the solve delay.
+
+
+\section{Supervisor Statistics and Ablations}\label{sup:supervisor}
+
+\textit{Switching and clearance traversals:} Table~\ref{tab:s-switch} compares the triggered runs with the forced-optimizer runs of the same session. Mode switches occur 5.6, 6.4, and 22.8 times per second on \Rx{1}, \Rx{c}, and \Rx{2}, 32.7\% of them caused by admission failures or deadline expiries. The 99th percentile of $|\Delta i_q|$ at switching instants is 1.6 times that at other instants, the energy of $i_q$ above 100~Hz is 1.1 times that under the forced optimizer on \Rx{1} and \Rx{2}, and the spectral peak between 200 and 500~Hz differs by 0.21~dB. In the 20~ms windows around force-path reversals, $\Pr(\nu>0.9)$ is 48.7\% on \Rx{2} against 22.7\% outside them, and the residual term dominates the score in 74.4\% of the flagged window cycles. The optimizer cycles inside the windows amount to 0.017 and 0.104 percentage point of all cycles on \Rx{2} and \Rx{c} (0.063 point on \Rx{2} for windows of $\pm$50~ms), and the RMSE inside the windows differs from that under the forced optimizer by \qty{0.3}{\um}.
+
+
+\textit{Feedback configurations and ablations:} Table~\ref{tab:s-ablation} gives the feedback configurations of Section~VI-B with all metrics and the ablations of Section~VI-G.
+
+
+
+\section{Additional Experimental Results}\label{sup:results}
+
+\textit{Plant-side perturbations:} Table~\ref{tab:s-plantside} gives the plant-side tests of Section~VI-E (protocol in Section~S-III). CA-KMPC attains the lowest median RMSE at every perturbed level, from 4.0 to \qty{79.8}{\um}, and at the two strongest levels ($n = 8$) the one-sided paired tests against each of \Bx{4}, \Bx{6}, \Bx{7}, \Bx{8}, and \Bx{9} give $p_{\mathrm{adj}}\le 0.047$. Without perturbation, \Bx{4} is the most accurate (2.6 against \qty{3.6}{\um}), and the offset-free \Bx{9} is the closest competitor at the viscous $+20\%$ and frictional $+40\%$ levels. No trial diverged. The emulated forces have RMS values of 0.7 and 1.4~N (inertia), 19.8 and 39.5~N (viscous damping), and 24.0 and 48.0~N (direction-dependent friction).
+
+
+\textit{Thermal ramp with a working temperature channel:} Table~\ref{tab:s-thermal2} gives the three configurations of Section~VI-F. Adaptation lowers the error of CA-KMPC from 6.8 to \qty{5.6}{\um}, by 18\%, against \qty{7.5}{\um} for \Bx{8}, a ratio of 0.75 compared with 0.72 in the frozen configuration; every accepted update keeps the largest vertex spectral radius at or below 0.9785.
+
+
+\textit{Separate-session baselines:} Table~\ref{tab:s-separate} gives the controller-side mismatch results of \Bx{1}, \Bx{2}, \Bx{3}, and \Bx{5}, measured in a separate session on the same bench and excluded from every ranking (cross-session anchors in Table~\ref{tab:s-anchor}).
+
+
+\textit{Cost of certification:} Fig.~\ref{fig:s-cost} shows the exceedance curves of the replayed QP solve times summarized in Table~II.
+
+
+\section{Proofs}\label{sup:proofs}
+
+\textit{Proof of Lemma 3:} The first prediction at $k$ uses $\vartheta_k$, $z^c_k$, and $u_k$, so subtracting it from~(10) gives $\epsilon_0 = w^e_k$. Subtracting the error rows of~(13b) at $k$ and $k+1$ and inserting $\tilde u_{i|k+1}-u_{i+1|k} = K_b\epsilon_i$ yields~(22b) with
+\begin{equation*}
+\begin{aligned}
+\Delta_i ={}& \textstyle\sum_{j=1}^{3}(\hat\vartheta'_j-\hat\vartheta_j)\big(A_{ee,j}z^e_{i+1|k}+B_{e,j}u_{i+1|k}\\
+&+A_{ec,j}z^c_{i+1|k}\big)+A_{ec}(\hat\vartheta')(\tilde z^c_{i|k+1}-z^c_{i+1|k}),
+\end{aligned}
+\end{equation*}
+$\hat\vartheta' := \hat\vartheta_{i|k+1}$, $\hat\vartheta := \hat\vartheta_{i+1|k}$; both carry the same $s_v$, and their continuous parts differ componentwise by at most $\bar\Delta_{\vartheta,j}$, which gives~(22c); a model replacement adds at most $\bar b_G$ by (A4). Since $\epsilon_0 = w^e_k\in\mathcal{W}^e = \mathcal{E}_0$ and $A_{\mathrm{cl}}(\vartheta)\epsilon_i\in\co\bigcup_vA_{\mathrm{cl},v}\mathcal{E}_i$ for every $\vartheta\in\Theta$, induction gives $\epsilon_{i+1}\in\mathcal{E}_{i+1}$.
+
+
+\textit{Proof of Theorem 1:} \textit{Structure.} For $i\ge N_c-1$, $u_{i+1|k} = K_bz^e_{i+1|k}$, so~(22a) gives $\tilde u_{i|k+1} = K_b\tilde z^e_{i|k+1}$ as required by~(13c); by Lemma~3, $\epsilon_i\in\mathcal{E}_i$.
+
+
+\textit{Amplitude.} Since $\epsilon_i\in\mathcal{E}_i$, $|K_b\epsilon_i|\le h_{\mathcal{E}_i}(K_b^{\top}) = \sigma_{i+1}-\sigma_i$. For $i\le N_p-2$,~(13d) thus gives $|\tilde u_{i|k+1}|\le\bar u_{\mathrm{fb}}-\sigma_{i+1}+\sigma_{i+1}-\sigma_i = \bar u_{\mathrm{fb}}-\sigma_i$. For $i = N_p-1$, $\tilde z^e_{N_p-1|k+1} = z^e_{N_p|k}+\epsilon_{N_p-1}\in(\mathcal{X}_f\ominus\mathcal{C}_{N_p})\oplus\mathcal{E}_{N_p-1}\subseteq\mathcal{X}_f\ominus\mathcal{C}_{N_p-1}$, because $\mathcal{C}_{N_p} = \mathcal{C}_{N_p-1}\oplus\mathcal{E}_{N_p-1}$ and the inclusion of Section~II-A applies; ~(14b) then gives the bound.
+
+
+\textit{Slew.} With $\epsilon_{-1} := 0$, $\Delta\tilde u_{i|k+1} = \Delta u_{i+1|k}+K_b(\epsilon_i-\epsilon_{i-1})$, so that~(13e) at $k$, together with $|K_b\epsilon_i|\le\sigma_{i+1}-\sigma_i$ and $|K_b\epsilon_{i-1}|\le\sigma_i-\sigma_{i-1}$, gives $|\Delta\tilde u_{i|k+1}|\le\bar\rho-\sigma_i-\sigma_{i-1}$ for $i\le N_p-1$. For $i = N_p$, $\Delta\tilde u_{N_p|k+1} = K_b((A_{\mathrm{cl}}(\vartheta)-I)\tilde z^e_{N_p-1|k+1}+\tilde d)$ with $\tilde d\in\mathcal{D}$, which~(14c) bounds at the vertices and, by convexity, for all $\vartheta\in\Theta$.
+
+
+\textit{Terminal.} $\tilde z^e_{N_p|k+1}$ is a convex combination of vertex successors of a point of $\mathcal{X}_f\ominus\mathcal{C}_{N_p-1}$, each in the convex set $\mathcal{X}_f\ominus\mathcal{C}_{N_p}$ by~(14a). This proves i).
+
+
+\textit{Cost.} Let $J^{\circ}$ be the candidate cost with all $\epsilon_i = 0$. Then $J^{\circ}-V_k = -\|e_k\|^2_{Q_e}-\|\Delta u_{0|k}\|^2_R+\Gamma$, where, for $x := z^e_{N_p|k}$, $\Gamma := \|C_ez_{N_p|k}\|^2_{Q_e}+\|\Delta u_{N_p|k}\|^2_R+\|A_{\mathrm{cl}}x+d^{\circ}\|^2_P-\|x\|^2_P\le\gamma_f$ by~(11), $Q_b\succeq C_e^{\top}Q_eC_e$, $\|A_{\mathrm{cl}}x\|_P\le r_f$, and~(14c). The deviations change the cost by at most $L_J\sum_ir_i$, and $V_{k+1}$ is the optimum or the candidate cost; hence~(23).
+
+
+\textit{Bound.} If \Mx{1} is applied, $V_k = J^{\star}_k\le a_2\|e_k\|^2_{Q_e}+c_0$, so~(23) gives $V_{k+1}\le(1-1/a_2)V_k+c_0/a_2+\kappa$; iterating and using $\|e_k\|^2_{Q_e}\le V_k$ (stage cost at $i = 0$) yields~(24).
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\columnwidth]{TSMCfigs1.pdf}
+\caption{Prediction error of the position output versus prediction step for the fixed 12-D lift and the scheduled realization (mean and worst case over validation data; Section~S-II).}
+\label{fig:s-prederr}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{TSMCfigs2.pdf}
+\caption{Calibration of the composite score. (a) Held-out score distribution with the thresholds 0.9, 1.0, 1.1; (b) held-out flag rate versus the nominal level $\alpha$; dashed: $y = \alpha$, the guarantee of Lemma~4 (Section~VI-D).}
+\label{fig:s-calib}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{TSMCfigs0.pdf}
+\caption{Electrical and signal topology of the dual-servo bench in Fig.~4 of the article (Section~S-III). Red: control signal flow from the PC-side algorithm through the PLC EtherCAT master to the motor driver of the joint under test. Blue: signals of the force, displacement, and temperature sensors to the analog and digital inputs of the EtherCAT input/output expansion module. Light blue: EtherCAT bus linking the two drives, the expansion module, and the master; the PC-side algorithm and the soft PLC master, on an isolated core of the same computer, exchange data through shared memory. The CTC-100 auxiliary current sensor is not used by any controller.}
+\label{fig:s-topology}
+\end{figure}
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\columnwidth]{TSMCfigs3.pdf}
+\caption{Horizon sensitivity for $N_p\in\{8,12,16,20\}$ (Section~S-IV, Table~\ref{tab:s-horizon}). (a) Amplitude margin $\bar u_{\mathrm{fb}}-\sigma_{N_p-1}$; (b) facets of $\mathcal{X}_f$; light bars: infeasible horizon. (c) Exceedance curves of the replayed solve time; circles: 99.9th percentiles; dashed: $T^{\mathrm{dl}}_{\mathrm{qp}}$; dotted: $T_s$. (d) Simulated \Rx{c} RMSE over ten noise realizations; squares and bars: mean $\pm$ SD.}
+\label{fig:s-horizon}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\columnwidth]{TSMCfigs4.pdf}
+\caption{Non-computational overhead of one control cycle on the desktop computer, \Rx{1}, triggered operation with the complete admission test (Section~S-VI, Table~\ref{tab:s-fallback}). (a) Stage times over 300 cycles around the largest input transfer; dashed: 99.9th percentile of the sum. (b) Exceedance curves of the stages and of their sum; circles: 99.9th percentiles. (c) Mean decomposition; line and cross: 99.9th percentile and maximum of the sum.}
+\label{fig:s-overhead}
+\end{figure}
+
+
+\setcounter{table}{5}
+\begin{table}[!t]
+\caption{Measurement Chain of the Bench}
+\label{tab:s-meas}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{64pt}>{\raggedright\arraybackslash}p{78pt}>{\raggedright\arraybackslash}p{86pt}}
+\hline\hline
+Signal & Sensor & Use \\ \hline
+position $x$ & motor encoder, 17~bit/rev, 6~mm lead & $e_1$ for all controllers and metrics; \qty{0.046}{\um}/count, \qty{0.31}{\um} SD at standstill \\
+output position $x_{\mathrm{out}}$ & laser displacement sensor & monitoring only \\
+axial force $F_{\mathrm{ext}}$ & $\pm$20~kN load cell, low-pass filtered & $\vartheta$, $\hat F$, loading-axis control \\
+housing temperature $T$ & PT100 thermometers & $\vartheta$, feedforward, trial-start check \\
+current $i_q$ & drive of the joint under test & limits, logging \\
+auxiliary current & CTC-100 current sensor & monitoring only \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{6}
+\begin{table}[!t]
+\caption{Scheduling Set and Measured Scheduling Rates}
+\label{tab:s-theta}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{90pt}>{\raggedright\arraybackslash}p{64pt}>{\raggedright\arraybackslash}p{60pt}}
+\hline\hline
+Quantity & Value & Note \\ \hline
+$\bar F_{\mathrm{ext}}$ range & $[-3.3,3.3]$ & $F_{N0} = 1$~kN \\
+$\bar T$ range & $[-0.14,1.14]$ & 20--\qty{65}{\degreeCelsius} \\
+$\bar F_N$ range & $[0,3.3]$ & $|F_{\mathrm{ext}}|/F_{N0}$ \\
+$s_v$ range & $[-1,1]$ & 16 vertices \\
+rate bound $\bar\Delta_{\vartheta,j}$ & 1.400 & equal for $j = 1,2,3$ \\
+loading-axis command slew limit & 1.15~kN/ms & --- \\
+max.\ per-sample change of $\bar F_{\mathrm{ext}}$, \Rx{2} & 1.34 & 6~kN reversal in about 10~ms \\
+max.\ per-sample change of $\bar F_{\mathrm{ext}}$, spikes & 1.08 & Table~\ref{tab:s-stress} \\
+max.\ per-sample change of $\bar T$ & below channel resolution & all regimes \\
+cycles outside $\Theta$ & 0 & \Rx{1}--\Rx{3} \\
+triangular set: vertices / facets of $\mathcal{X}_f$ & 12 / 564 & box: 16 / 616 \\
+triangular set: replayed p99.9 & \qty{686.9}{\us} & box: \qty{732.5}{\us} \\
+component-wise rates: $\bar b_\Delta$ / $\kappa$ / facets & $-34\%$ / $-22\%$ / 463 & not deployed \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{7}
+\begin{table}[!t]
+\caption{Statistics of the Confidence Score}
+\label{tab:s-score}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{130pt}>{\raggedright\arraybackslash}p{50pt}>{\raggedright\arraybackslash}p{48pt}}
+\hline\hline
+Quantity & Value & Condition \\ \hline
+level $\alpha$ / calibration size $n$ / $q_\nu$ & 0.05 / 48\,866 / 1.4222 & --- \\
+held-out flag rate at $\alpha$ & 4.20\% (3.10\%--5.54\%) & held-out set \\
+$\Pr(\nu>0.9)$ & 3.4\% / 4.1\% / 22.7\% & \Rx{1} / \Rx{c} / \Rx{2} \\
+$\Pr(\nu>0.9)$, 20~ms reversal windows & 48.7\% / 13.5\% & \Rx{2} / \Rx{c} \\
+dwell overrides: admission failure / deadline & 0.59\% / 0.0056\% & \Rx{1} cycles \\
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$ & 1.6\% / 0.6\% & \Rx{1} \\
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$ & 2.9\% / 1.4\% & \Rx{c} \\
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$ & 13.3\% / 6.5\% & \Rx{2} \\
+dominant term at $\nu>1$: distance / residual / spread & 52.7\% / 29.4\% / 17.9\% & all regimes \\
+held-out rate, single term recalibrated & 4.3\% / 5.6\% / 4.7\% & distance / residual / spread \\
+calibration strata (second half) & 12\,217 / 12\,217 / 12\,216 / 12\,216 & $(s_v,\bar F_N)$ strata \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{8}
+\begin{table}[!t]
+\caption{Design Parameters of CA-KMPC}
+\label{tab:s-param}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{108pt}>{\raggedright\arraybackslash}p{110pt}}
+\hline\hline
+Parameter & Value \\ \hline
+sampling period $T_s$; horizons $N_p$, $N_c$ & 1~ms; 12, 6 \\
+weights $Q_e$, $R$ & $\mathrm{diag}(2000, 500)$, 2.0 \\
+calibration level $\alpha$; gate thresholds & 0.05; 0.9 (enter), 1.1 (leave) \\
+dwell $N_d$; score buffer & 20 cycles; 2000 samples \\
+QP deadline $T^{\mathrm{dl}}_{\mathrm{qp}}$; watchdog $m_{\max}$ & \qty{650}{\us}; 50 cycles \\
+deployed solver & dual PGS on the condensed QP, cap 5000 iterations, tolerance 1~mA \\
+policy ensemble & five networks 15-64-32-16-1 \\
+start-up & \Mx{1} for 500~ms, 200 samples in $\Omega_{\mathrm{in}}$, 30~ms score window \\
+RLS forgetting factor $\lambda_f$; update interval $N_u$ & 0.9998; 185 samples \\
+excitation threshold $\epsilon_{\mathrm{exc}}$; update budget $\bar b_G$ & $10^{-3}$; $\beta = 0.008$ \\
+policy training data & about $9.8\times10^4$ decimated samples, 25--\qty{45}{\degreeCelsius}, 0 to $\pm$3~kN, both directions \\
+real-time threads & soft PLC: isolated core, priority 95; control: isolated core, SCHED\_FIFO 90; RLS and (A1)--(A4): third isolated core \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{9}
+\begin{table}[!t]
+\caption{Closed-Loop Audit of the Residual Set}
+\label{tab:s-audit}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{50pt}cccc}
+\hline\hline
+Regime & \makecell{blocks out\\/ blocks} & \makecell{share (95\% CI)\\(\%)} & \makecell{cycles out,\\error} & \makecell{cycles out,\\context} \\ \hline
+\Rx{1} & 0 / 544 & 0 (0--0.68) & 0 & 0 \\
+\Rx{c} & 1 / 544 & 0.18 (0.005--1.02) & 26 & 0 \\
+\Rx{2} & 5 / 2600 & 0.19 (0.06--0.45) & 524 & 622 \\
+\Rx{3} & 2 / 1625 & 0.12 (0.015--0.44) & 334 & 465 \\
+all regimes & 8 / 5313 & 0.15 (0.07--0.30) & --- & --- \\
+mismatch 20\%\tnote{*} & 1 / 1360 & 0.07 (0.002--0.41) & 65 & 227 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Calibrated level $1/(n_b+1) = 0.18\%$. Clopper--Pearson 95\% intervals. *Controller-side sweep, outside the certified regime.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{10}
+\begin{table}[!t]
+\caption{Fallback Runs, Watchdog, and Overhead}
+\label{tab:s-fallback}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{140pt}>{\raggedright\arraybackslash}p{92pt}}
+\hline\hline
+Quantity & Value \\ \hline
+deadline discards, share of optimizer cycles & 0.10\% / 19.2\% / 17.1\% (\Rx{1} / \Rx{c} / \Rx{2}) \\
+fallback cycles, share of all cycles & 0.0056\% / 1.31\% / 4.41\% \\
+longest fallback run $m$ / recovery (cycles) & 2 / 1, 4 / 3, 11 / 7 \\
+longest fallback run, all logged experiments & 18 (controller-side mismatch sweep) \\
+longest run: plant-side / thermal / fault injection / stress test & 8 / 5 / 11 / 13 \\
+injected stalls, $L = 10$ / 30 / 49 & no stop; peak $|e_1|$ 8.6 / 10.3 / \qty{10.9}{\um} \\
+injected stalls, $L = 51$ / 100 & stop in 10 / 10 cases at $m = 51$, no limit violation \\
+held sequence feasible during stalls & 100\% of stall cycles \\
+overhead stages, mean / p99.9 / max (\unit{\us}) & input 112 / 171 / 198; lifting and $\nu$ 27 / 49 / 57; test 63 / 113 / 121; output 65 / 76 / 83 \\
+non-computational overhead, mean / p99.9 / max & 204 / 227 / \qty{235}{\us} \\
+QP in \Mx{1} cycles; first \Mx{1} cycle after a policy run & mean 412 / \qty{531}{\us} \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{11}
+\begin{table}[!t]
+\caption{Prediction Horizon and Reduced Terminal Constraints}
+\label{tab:s-horizon}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{48pt}cccc}
+\hline\hline
+$N_p$ & \makecell{margin\\(A)} & \makecell{facets\\of $\mathcal{X}_f$} & \makecell{replay p99.9\\(\unit{\us})} & \makecell{sim.\ \Rx{c}\\RMSE (\unit{\um})} \\ \hline
+8 & 12.1 & 502 & 463.5 & 4.1 \\
+12 (deployed) & 10.93 & 616 & 732.5 & 3.6 \\
+16 & 3.4 & 683 & 849.6 & 4.3 \\
+20 & $-2.7$ & 792 & 1109.4 & 4.7 \\
+12, reduced constraints & 10.93 & 616 (checked) & 608 & --- \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Reduced constraints (threshold $\tau = 2.2\times10^{-4}$): mean solve time 331.0 $\to$ \qty{286}{\us}, re-solve rate 12.2\%. End-to-end latency, mean / p99.9: reduced constraints with \Mx{1} in every cycle 362.7 / \qty{663.1}{\us} (replay estimate), triggering alone 319.8 / \qty{855.6}{\us} (bench), both 331.8 / \qty{638.5}{\us} (replay estimate).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{12}
+\begin{table*}[!t]
+\caption{Feedback Configurations and Ablations}
+\label{tab:s-ablation}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{120pt}ccc>{\raggedright\arraybackslash}p{150pt}}
+\hline\hline
+Configuration & \makecell{RMSE (SD), \Rx{1} / \Rx{c}} & $e_{95}$, \Rx{1} / \Rx{c} & max, \Rx{1} / \Rx{c} & Note \\ \hline
+\multicolumn{5}{@{}l}{\textit{(a) Feedback configurations, one session, $n = 8$ (Section~VI-B)}} \\
+feedforward only & 542 (205) / 436 (189) & 779 / 682 & 794 / 721 & no feedback \\
+feedforward $+$ fixed PD & 6.5 (2.1) / 6.1 (1.8) & 15.3 / 13.9 & 18.7 / 16.3 & optimizer share 4.7\% / 4.5\% \\
+CA-KMPC without network & 6.7 (2.4) / 5.8 (1.6) & 14.4 / 12.6 & 17.2 / 15.8 & policy $= K_bz^e$; share 10.8\% / 5.1\% \\
+CA-KMPC, single network & 5.6 (1.5) / 4.7 (1.3) & 11.7 / 9.8 & 16.2 / 12.9 & share 7.4\% / 7.1\% \\
+CA-KMPC (same session) & 4.4 (1.0) / 3.9 (0.8) & 10.3 / 8.2 & 13.8 / 11.4 & share 5.8\% / 6.6\% \\
+\hline \multicolumn{5}{@{}l}{\textit{(b) Ablations (Section~VI-G)}} \\
+without physics-guided products (\Rx{c}) & \multicolumn{4}{l}{3.31 $\to$ \qty{4.99}{\um} nominal; 94.82 $\to$ \qty{116.98}{\um} at 20\% mismatch} \\
+error-only 8-D lift (\Rx{c}) & \multicolumn{4}{l}{\qty{3.01}{\um} nominal (3.5 against \qty{3.8}{\um} in the paired session); \qty{134.27}{\um} at 20\%} \\
+without start-up protocol & \multicolumn{4}{l}{about 169 spurious switches; spectral radius about 1.22 before projection; $+\qty{0.92}{\um}$} \\
+$\tanh$ instead of hard clip of the policy & \multicolumn{4}{l}{$+\qty{0.96}{\um}$} \\
+without fallback (in distribution) & \multicolumn{4}{l}{$+\qty{0.46}{\um}$} \\
+unseen Lissajous and star references & \multicolumn{4}{l}{without noise all within 5--\qty{6}{\um}; with noise CA-KMPC $+4.7\%$, \Bx{1} $+17\%$, \Bx{2} $+30\%$, \Bx{3} diverged on the star} \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table*}
+
+
+\setcounter{table}{13}
+\begin{table}[!t]
+\caption{Anchors Measured in More Than One Session}
+\label{tab:s-anchor}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{82pt}ccccc}
+\hline\hline
+Anchor & Paired & Separate & E2 & E3 & CV \\ \hline
+CA-KMPC, nominal \Rx{c} RMSE (\unit{\um}) & 3.8 & 3.31 & 3.9 & 3.6 & 7.1\% \\
+\Bx{4} (\unit{\um}) & 2.3 & --- & --- & 2.6 & 8.7\% \\
+\Bx{6} (\unit{\um}) & 3.8 & --- & --- & 3.6 & 3.8\% \\
+\Bx{7} (\unit{\um}) & 4.2 & --- & --- & 4.7 & 7.9\% \\
+\Bx{8} (\unit{\um}) & 3.9 & --- & --- & 4.3 & 6.9\% \\
+\Bx{9} (\unit{\um}) & 5.2 & --- & --- & 5.2 & 0\% \\
+\Rx{1} forced-optimizer mean latency (\unit{\us}) & 617.4 & --- & 619.5 & --- & 0.24\% \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item E2, E3: further sessions on the same bench. The session of the rate-bound stress test began with an anchor on the preloaded \Rx{c} reference (\qty{4.0}{\um}, optimizer share 6.9\%), within ranges fixed beforehand.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{14}
+\begin{table*}[!t]
+\caption{Rate-Bound Stress Test}
+\label{tab:s-stress}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{44pt}cccccc}
+\hline\hline
+Level & \makecell{max.\\$\Delta\bar F_{\mathrm{ext}}$} & \makecell{residual\\outside $\mathcal{W}$} & \makecell{QP infeas.\\near events} & \makecell{longest $m$\\/ recovery} & \makecell{peak $|e_1|$\\(\unit{\um})} & \makecell{RMSE\\(\unit{\um})} \\ \hline
+anchor & --- & --- & --- & --- & --- & 4.0 \\
+spike $+1$~kN & 0.95 & 0 / 337 blocks & --- & 6 / --- & 18.2 & 4.9 \\
+spike $+2$~kN & 1.08 & 3 / 337 blocks & --- & 13 / --- & 27.5 & 6.2 \\
+jump $2\bar\Delta_{\vartheta,1}$ & 2.8 & 19 / 12 cycles & 0.65\% & 10 / 5 & 12.9 & 4.4 \\
+jump $4\bar\Delta_{\vartheta,1}$ & 5.6 & 23 / 16 cycles & 3.8\% & 11 / 7 & 18.6 & 4.9 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Jumps: injected values; residual outside $\mathcal{W}$ per event in the context / error coordinates. Recovery: cycles from the end of the fallback run to the first feasible, timely QP. Optimizer share: anchor 6.9\%, $+1$~kN 7.6\%, $+2$~kN 20.6\%. $+2$~kN spikes: 0.89\% of blocks outside $\mathcal{W}$ (95\% interval 0.18\%--2.6\%) against the calibrated 0.18\%. No late command, limit violation, or watchdog stop occurred.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+
+\setcounter{table}{15}
+\begin{table}[!t]
+\caption{Serial Correlation and Block Length}
+\label{tab:s-corr}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{58pt}ccc>{\raggedright\arraybackslash}p{56pt}}
+\hline\hline
+Data & \makecell{lag-1 ACF of\\block scores} & \makecell{block length\\/ $n_b$} & $q_w$ & \makecell{blocks out\\of $\mathcal{W}$} \\ \hline
+calibration blocks & 0.16 & 0.37~s / 559 & 1.0067 & --- \\
+closed loop \Rx{1}/\Rx{c} & 0.16 & 0.37~s & 1.0067 & 1 / 1088 \\
+closed loop \Rx{2} & 0.22 & 0.37~s & 1.0067 & 5 / 2600 \\
+closed loop \Rx{3} & 0.28 & 0.37~s & 1.0067 & 2 / 1625 \\
+all regimes & --- & 0.74~s / 279 & 1.02 & 0.26\% (nominal 0.36\%) \\
+all regimes & --- & 1.48~s / 139 & --- & 0.53\% (nominal 0.71\%) \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Per-sample lag-one autocorrelation of the error residual: 0.87 (\Rx{c}). Effective number of calibration blocks $n_b(1-\rho_1)/(1+\rho_1) = 405$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{16}
+\begin{table}[!t]
+\caption{Switching and Clearance Traversals}
+\label{tab:s-switch}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{130pt}cc}
+\hline\hline
+Quantity & Value & Condition \\ \hline
+mode switches per second & 5.58 / 6.4 / 22.8 & \Rx{1} / \Rx{c} / \Rx{2} \\
+share of switches caused by overrides & 32.7\% & all regimes \\
+p99 of $|\Delta i_q|$, switches / elsewhere & 1.6 & all regimes \\
+$i_q$ energy $>$100~Hz, triggered / forced & 1.1 / 1.1 & \Rx{1} / \Rx{2} \\
+spectral peak 200--500~Hz, triggered $-$ forced & 0.21~dB & all regimes \\
+cycles at the slew limit & 0.06\% & all regimes \\
+$\Pr(\nu>0.9)$ inside / outside reversal windows & 48.7\% / 22.7\% & \Rx{2} \\
+flagged window cycles dominated by the residual & 74.4\% & \Rx{2}, \Rx{c} \\
+window optimizer cycles, share of all cycles & 0.017 / 0.104~pp & \Rx{2} / \Rx{c} \\
+window RMSE, triggered $-$ forced & \qty{0.3}{\um} & \Rx{2}, \Rx{c} \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{17}
+\begin{table}[!t]
+\caption{Memory and Timing on the Microcontroller}
+\label{tab:s-mcu}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{100pt}ccc}
+\hline\hline
+Item & Elements & \makecell{Estimate\\(kB)} & \makecell{Measured\\(kB)} \\ \hline
+$\mathcal{X}_f$ (616 facets $\times$ 9) & 5544 & 22.2 & 24 \\
+$\Omega_b$ (340 facets $\times$ 9) & 3060 & 12.2 & 15 \\
+$\Omega_2$, $\Omega_{\mathrm{in}}$ & 3021 & 12.1 & 13 \\
+scheduled model $G$ & 1530 & 6.1 & 6 \\
+five networks & 18\,245 & 73.0 & 80 \\
+QP workspace & 6522 & 26.1 & 28 \\
+total & --- & 151.7 & 166 \\
+\textit{Timing, mean (p99.9)} & \multicolumn{3}{c}{\textit{microcontroller / desktop}} \\
+lifting $+$ score $\nu$ & \multicolumn{3}{c}{\qty{31.4}{\us} / \qty{27}{\us}} \\
+five-network ensemble & \multicolumn{3}{c}{\qty{86.3}{\us} / \qty{26.5}{\us}} \\
+complete admission test (20) & \multicolumn{3}{c}{\qty{338.6}{\us} / \qty{63}{\us}} \\
+fallback first element & \multicolumn{3}{c}{\qty{1.4}{\us} / ---} \\
+policy path, p99.9 & \multicolumn{3}{c}{\qty{567.7}{\us} / ---} \\
+QP with $\mathcal{X}_f$ (PGS) & \multicolumn{3}{c}{6.86 (15.05)~ms / 331.0 (732.5)~\unit{\us}} \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Single precision; estimate from element counts, measurement from the linker map; $\ge 10^4$ runs per timing. Maximum single- vs.\ double-precision difference: 0.943~mA.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{18}
+\begin{table}[!t]
+\caption{Vertex-Dependent Terminal Ingredients and Scaling}
+\label{tab:s-vdep}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{150pt}>{\raggedright\arraybackslash}p{80pt}}
+\hline\hline
+Quantity & Value \\ \hline
+contraction factor, common $P$ (deployed) & 0.9901 \\
+contraction factor, vertex-dependent $P_v$ & 0.9828 \\
+change of $\kappa$, vertex-dependent vs.\ common & $-11.8\%$ \\
+$p = 4$ (16 vertices): common-$P$ SDP time & 6.7~s \\
+$p = 6$ (64 vertices): common $P$ exists / SDP time & yes, 5 of 5 / 68.8~s \\
+$p = 8$ (256 vertices): common $P$ exists / SDP time & no (worst of 5) / 249.3~s \\
+enlargement of $\Theta$ at which a common $P$ ceases to exist & 1.72 \\
+pairwise conditions at $p = 8$ & not evaluated (65\,536 LMIs) \\
+\hline\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+\setcounter{table}{19}
+\begin{table}[!t]
+\caption{Median RMSE (\unit{\um}) on \Rx{c} Under Emulated Plant-Side Perturbations}
+\label{tab:s-plantside}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{56pt}ccccccc}
+\hline\hline
+Perturbation & $n$ & CA-KMPC & \Bx{4} & \Bx{6} & \Bx{7} & \Bx{8} & \Bx{9} \\ \hline
+none & 5 & 3.6 & \textbf{2.6} & 3.6 & 4.7 & 4.3 & 5.2 \\
+inertia $+10\%$ & 5 & \textbf{4.0} & 4.3 & 4.1 & 5.6 & 5.9 & 6.8 \\
+inertia $+20\%$ & 5 & \textbf{4.8} & 7.3 & 7.1 & 7.9 & 8.7 & 10.3 \\
+viscous $+20\%$ & 5 & \textbf{43.1} & 91.6 & 60.7 & 97.3 & 121.4 & 57.3 \\
+viscous $+40\%$ & 8 & \textbf{76.8} & 153.2 & 109.7 & 182.5 & 193.8 & 121.3 \\
+friction $+20\%$ & 5 & \textbf{52.6} & 98.8 & 60.5 & 131.2 & 122.3 & 76.4 \\
+friction $+40\%$ & 8 & \textbf{79.8} & 221.8 & 127.3 & 196.8 & 264.2 & 116.1 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Friction: direction-dependent friction. The loading axis adds the perturbation force, which is removed from the force signal of all controllers. One-sided paired Wilcoxon tests against CA-KMPC, Holm-corrected over the five comparisons of a level: viscous $+40\%$, $p_{\mathrm{adj}} = 0.039$ for every baseline; friction $+40\%$, $p_{\mathrm{adj}}\le 0.047$ for every baseline.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\setcounter{table}{20}
+\begin{table}[!t]
+\caption{Real Thermal Drift \Rx{3} With a Working Temperature Channel ($n = 3$)}
+\label{tab:s-thermal2}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{90pt}ccc}
+\hline\hline
+Method & \makecell{RMSE mean\\(SD) (\unit{\um})} & \makecell{max\\(\unit{\um})} & \makecell{saturated\\cycles (\%)} \\ \hline
+\textbf{CA-KMPC, adaptation on} & \textbf{5.6} (1.0) & \textbf{8.7} & 0.5 \\
+CA-KMPC, adaptation off & 6.8 (1.5) & 9.1 & 1.7 \\
+\Bx{8} physics NMPC & 7.5 (1.9) & 10.8 & 2.1 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Feedforward and \Bx{8} model temperature equal to the measured housing temperature; means without significance test.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\setcounter{table}{21}
+\begin{table*}[!t]
+\caption{Separate-Session Baselines Under Controller-Side Model Mismatch (Mean RMSE, \unit{\um}, on \Rx{c})}
+\label{tab:s-separate}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{62pt}cccccccc}
+\hline\hline
+Method & 0\% & 4\% & 8\% & 12\% & 16\% & 20\% & Slope & Div. (\%) \\ \hline
+\Bx{5} deep KMPC & 4.7 & 24.3 & 48.2 & 70.7 & 95.0 & 145.9 & 672 & 0 \\
+\Bx{2} tube MPC & 5.0 & 95.0 & 214.0 & 315.9 & 444.5 & 549.7 & 2767 & 0 \\
+\Bx{1} adaptive PID & 2.9 & 85.7 & 196.3 & 302.6 & 410.5 & 504.1 & 2562 & 4.2 \\
+\Bx{3} online KMPC & 1.6 & 48.1 & 65.7 & 84.4 & 206.3 & 182.4 & --- & up to 95 \\
+\hline\hline
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item Separate session on the same bench; reference values, not ranked. \Bx{3}: mean over surviving trials, with its divergence rate as the primary figure. Slope as in Table~III.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{TSMCfig06.pdf}
+\caption{Cost of certification. Exceedance curves of the QP solve time (a) without and (b) with the terminal set; (c) 99.9th-percentile time as a share of the 1~ms period. Markers: measured 99th and 99.9th percentiles (Section~S-VIII).}
+\label{fig:s-cost}
+\end{figure*}
+
+
+\end{document}
