@@ -1,0 +1,12 @@
+Quantity,Value,Condition
+level $\alpha$ / calibration size $n$ / $q_\nu$,0.05 / 48 866 / 1.4222,—
+held-out flag rate at $\alpha$,4.20% (3.10%–5.54%),held-out set
+$\Pr(\nu>0.9)$,3.4% / 4.1% / 22.7%,$R_{1}$ / $R_{c}$ / $R_{2}$
+"$\Pr(\nu>0.9)$, 20 ms reversal windows",48.7% / 13.5%,$R_{2}$ / $R_{c}$
+dwell overrides: admission failure / deadline,0.59% / 0.0056%,$R_{1}$ cycles
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$,1.6% / 0.6%,$R_{1}$
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$,2.9% / 1.4%,$R_{c}$
+$\Pr(\nu>1)$ / $\Pr(\nu>1.1)$,13.3% / 6.5%,$R_{2}$
+dominant term at $\nu>1$: distance / residual / spread,52.7% / 29.4% / 17.9%,all regimes
+"held-out rate, single term recalibrated",4.3% / 5.6% / 4.7%,distance / residual / spread
+calibration strata (second half),12 217 / 12 217 / 12 216 / 12 216,"$(s_v,\bar F_N)$ strata"

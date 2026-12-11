@@ -1,0 +1,32 @@
+Quantity,Symbol,Value
+Residual set (Lemma 2),,
+Calibration / held-out blocks (0.37 s),$n_b$ / —,559 / 279
+Quantile / level,$q_w$ / $1/(n_b+1)$,1.0067 / $1.79\times10^{-3}$
+Held-out coverage,—,279 of 279 blocks
+"Half-widths, error coordinates 1–8",$q_w\hat w_{1:8}$,"0.0294, 0.0091, 0.0303, 0.0017, 0.0148, 0.0032, 0.0062, 0.0147"
+"Half-widths, context coordinates 9–17",$q_w\hat w_{9:17}$,"0.863, 0.558, 0.039, 0.040, 0.025, 0.120, 0.026, 0.867, 0.699"
+Largest error-block residual,$\max\|w^e\|$,0.0485
+Model and terminal ingredients,,
+Contraction factor / largest vertex spectral radius,"$\lambda$ / $\max_v\rho(A_{\mathrm{cl},v})$",0.9901 / 0.9802
+Feedback-gain norm,$\|K_b\|$,36.25
+Scheduling rate / coupling bound,"$\bar\Delta_{\vartheta,j}$ (all $j$) / $\bar d$",1.400 / 0.0468
+Coupling norms,$\|A_{ce}\|_F$ / $\|B_c\|$ / $\|A_{ec}\|_F$,3.98 / 0.0244 / 0.44
+Margins (A),"$\sigma_1$, $\sigma_6$, $\sigma_8$, $\sigma_{11}$","1.462, 5.395, 6.086, 7.068"
+Margins (A),"$\sigma_{12}$, $\sigma_{14}$, $\sigma_{15}$","7.368, 7.908, 8.147"
+Facets of $\mathcal{X}_f$ / $\Omega_b$,—,616 / 340
+Backward-recursion steps,$j^{*}$,307
+QP inequality rows without / with $\mathcal{X}_f$,—,30 / 646
+Input budgets,,
+Current limit / feedforward bound / feedback budget (A),$\bar u$ / $\bar u_{\mathrm{ff}}$ / $\bar u_{\mathrm{fb}}$,60 / 39.21 / 18
+Slew limit (A per sample),$\bar\rho$,18.56
+Confidence score (Lemma 4),,
+Level / calibration size / quantile,$\alpha$ / $n$ / $q_\nu$,0.05 / 48 866 / 1.4222
+"Exceedance, calibration / held-out",—,4.997% / 4.20% (3.10%–5.54%)
+Constants of the bounds (Theorems 1 and 2),,
+Terminal term of $\gamma_f$,$\lambda_{\max}(R)(\bar\rho-\sigma_{N_p}-\sigma_{N_p-1})^2$,33.9
+Constants,$\kappa$ / $a_2$ / $c_0$ / $J_b$,$3.1\times10^4$ / 1 / $5.1\times10^4$ / $3.4\times10^4$
+Bound (24) in position,$|e_1|$,889 μm
+"Bound (25) in position, $m = 2, 4, 11, 50$",$|e_1|$,"1.41, 1.78, 2.71, 5.54 mm"
+Set inclusion (Remark 3),,
+On $\mathcal{X}_f$,"$|e_1|/\bar e_1$, $|e_2|/\bar e_2$","0.06, 0.03"
+On $\Omega_b$,"$|e_1|/\bar e_1$, $|e_2|/\bar e_2$","0.14, 0.12"

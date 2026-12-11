@@ -1,0 +1,7 @@
+Data,lag-1 ACF of block scores,block length / $n_b$,$q_w$,blocks out of $\mathcal{W}$
+calibration blocks,0.16,0.37 s / 559,1.0067,—
+closed loop $R_{1}$/$R_{c}$,0.16,0.37 s,1.0067,1 / 1088
+closed loop $R_{2}$,0.22,0.37 s,1.0067,5 / 2600
+closed loop $R_{3}$,0.28,0.37 s,1.0067,2 / 1625
+all regimes,—,0.74 s / 279,1.02,0.26% (nominal 0.36%)
+all regimes,—,1.48 s / 139,—,0.53% (nominal 0.71%)

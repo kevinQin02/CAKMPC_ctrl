@@ -1,0 +1,11 @@
+Method,Model / law,Key settings,Data
+$B_{1}$ adaptive PID,PID $+$ $\sigma$-modification,"$K_{p0} = 2000(1+k_a)$, $K_i = 100$, $K_d = 50$, $\gamma = 4000$",S
+$B_{2}$ tube MPC,Koopman lift $+$ tube,"$Q = \mathrm{diag}(4\mathrm{e}6,4\mathrm{e}3)$, $R = 0.05$, 36 A reserved",S
+$B_{3}$ online KMPC,12-D lift $+$ projected RLS,"$N_p = 15$, $N_c = 8$, $R = 2.0$, $\lambda = 0.98$",S
+$B_{4}$ bilinear KMPC,"bilinear EDMD, 11-D; successive linearization",$R = 2.0$,P
+$B_{5}$ deep KMPC,25 Gaussian RBF features,$R = 2.0$,S
+$B_{6}$ Koopman-LQR,"pretrained 12-D $(A_K,B_K)$; Riccati","$Q = \mathrm{diag}(2000,500,\ldots)$, $R = 2.0$",P
+$B_{7}$ ADRC,linear ESO $+$ PD,"$\omega_o = 240$, $\omega_c = 20$ rad/s, nominal $b_0$",P
+$B_{8}$ NMPC,Table S2 model; SQP-RTI,"same $Q_e$, $R$",P
+$B_{9}$ offset-free,2nd order $+$ input disturbance; QP,observer bandwidth 120 rad/s,P
+CA-KMPC,17-D lift; certified QP $+$ triggering,"$\alpha = 0.05$, $N_d = 20$, $T^{\mathrm{dl}}_{\mathrm{qp}} = 650\,\mu\mathrm{s}$, $m_{\max} = 50$",P

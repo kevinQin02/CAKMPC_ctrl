@@ -1,0 +1,15 @@
+\#,Coordinate,Role
+1–2,"$e_1$, $e_2$",physical tracking output
+3–4,"$\tanh(e_1)$, $\tanh(e_2)$",unit-scale saturation
+5–6,"$\tanh(e_1/2)$, $\tanh(e_2/2)$",mid-regime nonlinearity
+7,$\tanh(e_1e_2)$,position–velocity coupling
+8,$\tanh((e_1+e_2)/2)$,combined nonlinear error
+9,$\bar F_N$,contact-force proxy
+10,$s_v$,direction indicator
+11,$\bar a = a_{\mathrm{ref}}/s_a$,commanded acceleration
+12,$\bar v = v/s_{\mathrm{vel}}$,carriage velocity
+13,"$\bar F_N\, e_1$",load-correlated error
+14,$s_v\tanh(e_2)$,direction-dependent error
+15,$\tanh(e_1\bar F_N)$,saturated load–error
+16,"$\bar F_N\, s_v$",load $\times$ direction
+17,$\tanh(\bar F_N)$,saturated load

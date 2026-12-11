@@ -1,0 +1,27 @@
+table,file,caption,notes
+Table S1,tableS01.csv,Features of the Proposed Scheme and Its Nearest Neighbors,\(a\) condition-dependent predictor; (b) one convex QP per cycle; (c) certificate valid while the condition changes; (d) certificate kept under online updates; (e) computation allocated by model confidence; (f) command guaranteed in every period; (g) hardware validation. ✓: yes; △: partially; ×: no. Bracketed numbers refer to the reference list of the article.
+Table S2,tableS02.csv,Measured and Verified Parameters of the Joint,"1 $1.96\sigma$ divided by the estimate; “derived”, “prior”, “calib.”, and “design”: not estimated from the identification data."
+Table S3,tableS03.csv,Composition of the Physics-Guided Lifted State,† Removed in the ablation without physics-guided products (Section VI-G).
+Table S4,tableS04.csv,Baseline Configurations,S: separate session on the same bench (cross-session check below); P: paired session.
+Table S5,tableS05.csv,Constants of the Certificate (Deployed Model),Half-widths and residual norms in the normalized lifted coordinates of Section S-II.
+Table S6,tableS06.csv,Measurement Chain of the Bench,
+Table S7,tableS07.csv,Scheduling Set and Measured Scheduling Rates,
+Table S8,tableS08.csv,Statistics of the Confidence Score,
+Table S9,tableS09.csv,Design Parameters of CA-KMPC,
+Table S10,tableS10.csv,Closed-Loop Audit of the Residual Set,"Calibrated level $1/(n_b+1) = 0.18\%$. Clopper–Pearson 95% intervals. \*Controller-side sweep, outside the certified regime."
+Table S11,tableS11.csv,"Fallback Runs, Watchdog, and Overhead",
+Table S12,tableS12.csv,Prediction Horizon and Reduced Terminal Constraints,"Reduced constraints (threshold $\tau = 2.2\times10^{-4}$): mean solve time 331.0 $\to$ 286 μs, re-solve rate 12.2%. End-to-end latency, mean / p99.9: reduced constraints with $M_{1}$ in every cycle 362.7 / 663.1 μs (replay estimate), triggering alone 319.8 / 855.6 μs (bench), both 331.8 / 638.5 μs (replay estimate)."
+Table S13,tableS13.csv,Feedback Configurations and Ablations,
+Table S14,tableS14.csv,Anchors Measured in More Than One Session,"E2, E3: further sessions on the same bench. The session of the rate-bound stress test began with an anchor on the preloaded $R_{c}$ reference (4.0 μm, optimizer share 6.9%), within ranges fixed beforehand."
+Table S15,tableS15.csv,Rate-Bound Stress Test,"Jumps: injected values; residual outside $\mathcal{W}$ per event in the context / error coordinates. Recovery: cycles from the end of the fallback run to the first feasible, timely QP. Optimizer share: anchor 6.9%, $+1$ kN 7.6%, $+2$ kN 20.6%. $+2$ kN spikes: 0.89% of blocks outside $\mathcal{W}$ (95% interval 0.18%–2.6%) against the calibrated 0.18%. No late command, limit violation, or watchdog stop occurred."
+Table S16,tableS16.csv,Serial Correlation and Block Length,Per-sample lag-one autocorrelation of the error residual: 0.87 ($R_{c}$). Effective number of calibration blocks $n_b(1-\rho_1)/(1+\rho_1) = 405$.
+Table S17,tableS17.csv,Switching and Clearance Traversals,
+Table S18,tableS18.csv,Memory and Timing on the Microcontroller,"Single precision; estimate from element counts, measurement from the linker map; $\ge 10^4$ runs per timing. Maximum single- vs. double-precision difference: 0.943 mA."
+Table S19,tableS19.csv,Vertex-Dependent Terminal Ingredients and Scaling,
+Table S20,tableS20.csv,Median RMSE () on $R_{c}$ Under Emulated Plant-Side Perturbations,"Friction: direction-dependent friction. The loading axis adds the perturbation force, which is removed from the force signal of all controllers. One-sided paired Wilcoxon tests against CA-KMPC, Holm-corrected over the five comparisons of a level: viscous $+40\%$, $p_{\mathrm{adj}} = 0.039$ for every baseline; friction $+40\%$, $p_{\mathrm{adj}}\le 0.047$ for every baseline."
+Table S21,tableS21.csv,Real Thermal Drift $R_{3}$ With a Working Temperature Channel ($n = 3$),Feedforward and $B_{8}$ model temperature equal to the measured housing temperature; means without significance test.
+Table S22,tableS22.csv,"Separate-Session Baselines Under Controller-Side Model Mismatch (Mean RMSE, , on $R_{c}$)","Separate session on the same bench; reference values, not ranked. $B_{3}$: mean over surviving trials, with its divergence rate as the primary figure. Slope as in Table III."
+Table I (article),article_tableI.csv,"Nominal Tracking ($n = 8$, μm and A)",RMSE and $e_{95}$ include the clearance traversals; RMSE$_{\mathrm{excl}}$ excludes 20 ms windows around force-path reversals. Maximum outside these windows.
+Table II (article),article_tableII.csv,Computation and Timing (μs),"Replay: $\ge 10^5$ optimizer cycles of triggered $R_{c}$/$R_{2}$ runs in recorded order (Section S-VI). Bench: latency from sampling to completion of the EtherCAT transfer, $\ge 10^6$ cycles per row."
+Table III (article),article_tableIII.csv,Median RMSE (μm) on $R_{c}$ Versus Controller-Side Model Mismatch,"$n = 20$ per cell. Slope: least-squares fit of the six medians (μm per unit fraction). Div.: diverged trials over all grades. $p_{\mathrm{adj}}$: one-sided paired Wilcoxon test against CA-KMPC, Holm-corrected over the 18 comparisons at 12%–20%. Separate-session baselines: Table S22."
+Table IV (article),article_tableIV.csv,"Real Thermal Drift $R_{3}$ ($n = 5$, Feedforward Temperature Frozen)","Paired difference: CA-KMPC with adaptation minus the method, bootstrap 95% interval."

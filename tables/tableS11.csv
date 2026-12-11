@@ -1,0 +1,12 @@
+Quantity,Value
+"deadline discards, share of optimizer cycles",0.10% / 19.2% / 17.1% ($R_{1}$ / $R_{c}$ / $R_{2}$)
+"fallback cycles, share of all cycles",0.0056% / 1.31% / 4.41%
+longest fallback run $m$ / recovery (cycles),"2 / 1, 4 / 3, 11 / 7"
+"longest fallback run, all logged experiments",18 (controller-side mismatch sweep)
+longest run: plant-side / thermal / fault injection / stress test,8 / 5 / 11 / 13
+"injected stalls, $L = 10$ / 30 / 49",no stop; peak $|e_1|$ 8.6 / 10.3 / 10.9 μm
+"injected stalls, $L = 51$ / 100","stop in 10 / 10 cases at $m = 51$, no limit violation"
+held sequence feasible during stalls,100% of stall cycles
+"overhead stages, mean / p99.9 / max (μs)",input 112 / 171 / 198; lifting and $\nu$ 27 / 49 / 57; test 63 / 113 / 121; output 65 / 76 / 83
+"non-computational overhead, mean / p99.9 / max",204 / 227 / 235 μs
+QP in $M_{1}$ cycles; first $M_{1}$ cycle after a policy run,mean 412 / 531 μs

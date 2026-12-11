@@ -1,0 +1,11 @@
+Quantity,Value,Condition
+mode switches per second,5.58 / 6.4 / 22.8,$R_{1}$ / $R_{c}$ / $R_{2}$
+share of switches caused by overrides,32.7%,all regimes
+"p99 of $|\Delta i_q|$, switches / elsewhere",1.6,all regimes
+"$i_q$ energy $>$100 Hz, triggered / forced",1.1 / 1.1,$R_{1}$ / $R_{2}$
+"spectral peak 200–500 Hz, triggered $-$ forced",0.21 dB,all regimes
+cycles at the slew limit,0.06%,all regimes
+$\Pr(\nu>0.9)$ inside / outside reversal windows,48.7% / 22.7%,$R_{2}$
+flagged window cycles dominated by the residual,74.4%,"$R_{2}$, $R_{c}$"
+"window optimizer cycles, share of all cycles",0.017 / 0.104 pp,$R_{2}$ / $R_{c}$
+"window RMSE, triggered $-$ forced",0.3,"$R_{2}$, $R_{c}$"

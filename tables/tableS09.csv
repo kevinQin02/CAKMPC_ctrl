@@ -1,0 +1,13 @@
+Parameter,Value
+"sampling period $T_s$; horizons $N_p$, $N_c$","1 ms; 12, 6"
+"weights $Q_e$, $R$","$\mathrm{diag}(2000, 500)$, 2.0"
+calibration level $\alpha$; gate thresholds,"0.05; 0.9 (enter), 1.1 (leave)"
+dwell $N_d$; score buffer,20 cycles; 2000 samples
+QP deadline $T^{\mathrm{dl}}_{\mathrm{qp}}$; watchdog $m_{\max}$,650 μs; 50 cycles
+deployed solver,"dual PGS on the condensed QP, cap 5000 iterations, tolerance 1 mA"
+policy ensemble,five networks 15-64-32-16-1
+start-up,"$M_{1}$ for 500 ms, 200 samples in $\Omega_{\mathrm{in}}$, 30 ms score window"
+RLS forgetting factor $\lambda_f$; update interval $N_u$,0.9998; 185 samples
+excitation threshold $\epsilon_{\mathrm{exc}}$; update budget $\bar b_G$,$10^{-3}$; $\beta = 0.008$
+policy training data,"about $9.8\times10^4$ decimated samples, 25–45 °C, 0 to $\pm$3 kN, both directions"
+real-time threads,"soft PLC: isolated core, priority 95; control: isolated core, SCHED_FIFO 90; RLS and (A1)–(A4): third isolated core"

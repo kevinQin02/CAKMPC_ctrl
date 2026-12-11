@@ -1,0 +1,14 @@
+Quantity,Value,Note
+$\bar F_{\mathrm{ext}}$ range,"$[-3.3,3.3]$",$F_{N0} = 1$ kN
+$\bar T$ range,"$[-0.14,1.14]$",20–65 °C
+$\bar F_N$ range,"$[0,3.3]$",$|F_{\mathrm{ext}}|/F_{N0}$
+$s_v$ range,"$[-1,1]$",16 vertices
+"rate bound $\bar\Delta_{\vartheta,j}$",1.400,"equal for $j = 1,2,3$"
+loading-axis command slew limit,1.15 kN/ms,—
+"max. per-sample change of $\bar F_{\mathrm{ext}}$, $R_{2}$",1.34,6 kN reversal in about 10 ms
+"max. per-sample change of $\bar F_{\mathrm{ext}}$, spikes",1.08,Table S15
+max. per-sample change of $\bar T$,below channel resolution,all regimes
+cycles outside $\Theta$,0,$R_{1}$–$R_{3}$
+triangular set: vertices / facets of $\mathcal{X}_f$,12 / 564,box: 16 / 616
+triangular set: replayed p99.9,686.9 μs,box: 732.5 μs
+component-wise rates: $\bar b_\Delta$ / $\kappa$ / facets,$-34\%$ / $-22\%$ / 463,not deployed

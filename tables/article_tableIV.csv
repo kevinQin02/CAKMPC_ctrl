@@ -1,0 +1,7 @@
+Method,RMSE mean (SD) (μm),max (μm),saturated cycles (%),paired diff. $[95\%$ CI$]$ (μm)
+"CA-KMPC, adaptation on",13.9 (6.9),21.2,0.9,—
+"CA-KMPC, adaptation off",14.7 (8.4),22.7,1.4,—
+"CA-KMPC, triggered",16.6 (8.6),27.3,1.2,—
+$B_{8}$ physics NMPC,19.4 (12.1),34.1,3.0,"$-5.5$ $[-6.9,-3.1]$"
+$B_{6}$ Koopman-LQR,23.6 (12.7),44.7,1.9,"$-9.7$ $[-14.0,-4.3]$"
+$B_{4}$ bilinear KMPC,25.1 (14.6),54.7,2.3,"$-11.2$ $[-18.2,-5.2]$"

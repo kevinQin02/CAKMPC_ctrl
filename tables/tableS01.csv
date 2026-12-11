@@ -1,0 +1,9 @@
+Method,\(a\),\(b\),\(c\),\(d\),\(e\),\(f\),\(g\)
+"Koopman MPC, fixed lift [8], [21]",×,✓,×,×,×,×,△
+Koopman tube MPC [12],×,✓,△,×,×,×,×
+"Bilinear Koopman MPC [24], [25]",✓,×,×,×,×,×,✓
+"LPV-MPC, polytopic tubes [13]",✓,✓,✓,×,×,×,×
+Robust event-triggered MPC [34],×,✓,✓,×,△,×,×
+Approximate MPC [32],×,—,△,×,×,✓,×
+Physics-based NMPC [52],✓,×,×,×,×,△,✓
+Proposed,✓,✓,✓,✓,✓,✓,✓

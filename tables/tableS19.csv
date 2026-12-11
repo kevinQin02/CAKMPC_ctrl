@@ -1,0 +1,9 @@
+Quantity,Value
+"contraction factor, common $P$ (deployed)",0.9901
+"contraction factor, vertex-dependent $P_v$",0.9828
+"change of $\kappa$, vertex-dependent vs. common",$-11.8\%$
+$p = 4$ (16 vertices): common-$P$ SDP time,6.7 s
+$p = 6$ (64 vertices): common $P$ exists / SDP time,"yes, 5 of 5 / 68.8 s"
+$p = 8$ (256 vertices): common $P$ exists / SDP time,no (worst of 5) / 249.3 s
+enlargement of $\Theta$ at which a common $P$ ceases to exist,1.72
+pairwise conditions at $p = 8$,not evaluated (65 536 LMIs)

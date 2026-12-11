@@ -1,0 +1,7 @@
+Signal,Sensor,Use
+position $x$,"motor encoder, 17 bit/rev, 6 mm lead","$e_1$ for all controllers and metrics; 0.046 μm/count, 0.31 μm SD at standstill"
+output position $x_{\mathrm{out}}$,laser displacement sensor,monitoring only
+axial force $F_{\mathrm{ext}}$,"$\pm$20 kN load cell, low-pass filtered","$\vartheta$, $\hat F$, loading-axis control"
+housing temperature $T$,PT100 thermometers,"$\vartheta$, feedforward, trial-start check"
+current $i_q$,drive of the joint under test,"limits, logging"
+auxiliary current,CTC-100 current sensor,monitoring only

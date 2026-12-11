@@ -1,0 +1,12 @@
+Item,mean,p99,p99.9,max,p99.9 / $T_s$
+QP without $\mathcal{X}_f$: PGS / qpOASES / HPIPM / OSQP,7.6–38.4,28.8–164.9,30.6–166.5,34.3–176.3,3.1%–16.7%
+"QP with $\mathcal{X}_f$ (616 facets), deployed PGS solver, replay",331.0,698.4,732.5,784.6,73.3%
+"same, active terminal constraint",432.0,709.3,742.8,784.6,74.3%
+"QP with $\mathcal{X}_f$, qpOASES (warm start)",228.7,674.8,688.5,706.4,68.9%
+"QP with $\mathcal{X}_f$, HPIPM",241.4,672.5,697.1,727.4,69.7%
+$B_{8}$ NMPC (acados SQP-RTI),46.2,171.7,177.4,186.9,17.7%
+Bench: complete admission test (20),63,—,113,121,—
+"Bench, $R_{1}$: non-computational overhead",204.0,—,227.0,235.0,—
+"Bench, $R_{1}$: optimizer forced ($M_{1}$)",619.5,—,673.8,692.7,—
+"Bench, $R_{1}$: policy forced ($M_{2}$)",295.8,—,610.4,676.1,—
+"Bench, $R_{1}$: triggered (deployed)",319.8,—,855.6,893.4,—
