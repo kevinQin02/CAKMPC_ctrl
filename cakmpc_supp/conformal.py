@@ -1,4 +1,4 @@
-"""Split-conformal routines behind Lemmas 1, 2, and 4 and Corollary 2.
+"""Split-conformal routines behind Lemmas 1, 2, and 4.
 
 The functions operate on arrays supplied by the user; they reproduce the
 constructions of the article on any data set, for example on residuals and
@@ -92,10 +92,10 @@ def ensemble_spread(outputs):
 
 
 # ---------------------------------------------------------------------------
-# Corollary 2 and reporting
+# Lemma 2-ii) and reporting
 # ---------------------------------------------------------------------------
 def event_probability(n_blocks, n_b):
-    """Union bound of Corollary 2."""
+    """Lemma 2-ii): union bound over the n_blocks blocks that cover an interval."""
     return 1.0 - n_blocks / (n_b + 1.0)
 
 
